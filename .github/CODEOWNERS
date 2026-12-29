@@ -1,0 +1,6 @@
+# Code, build, and automation files require Panos's review
+* @panlybero
+
+# Content and photos are self-service (handled by content-automerge workflow)
+/content/
+/public/images/

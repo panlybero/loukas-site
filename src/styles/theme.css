@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+:root {
+  --dusk-bg: #1B1916;
+  --dusk-surface: #211E1A;
+  --dusk-surface-elevated: #25221D;
+  --dusk-border: #2C2822;
+  --dusk-border-subtle: #2E2A24;
+  --dusk-ink: #F2ECE2;
+  --dusk-ink-bright: #F5EFE6;
+  --dusk-ink-muted: #A8A094;
+  --dusk-ink-soft: #8E867B;
+  --dusk-accent: #C69C76;
+  --dusk-accent-light: #D2AE8A;
+  --dusk-accent-warm: #DFC3A5;
+  --dusk-pill: #E8DFD1;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: var(--dusk-bg);
+    color: var(--dusk-ink);
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+}
+
+.font-playfair {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-jakarta {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@keyframes typingPulse {
+  0%, 80%, 100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  40% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+}
+
+@keyframes bubbleIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-typing-dot {
+  animation: typingPulse 1.25s infinite ease-in-out;
+}
+
+.animate-bubble-in {
+  animation: bubbleIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.concierge-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.concierge-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.concierge-scroll::-webkit-scrollbar-thumb {
+  background: rgba(168, 160, 148, 0.28);
+  border-radius: 999px;
+}

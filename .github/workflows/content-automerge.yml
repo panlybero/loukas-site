@@ -1,0 +1,124 @@
+name: Content PR Auto-Merge & Deploy
+
+on:
+  workflow_run:
+    workflows: ["Validate & Build"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  merge-if-content-only:
+    name: Auto-merge content-only PR
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    outputs:
+      merged: ${{ steps.merge.outputs.merged }}
+    steps:
+      - name: Inspect PR and merge if content-only
+        id: merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          PR_NUMBER=$(gh api "repos/${REPO}/commits/${HEAD_SHA}/pulls" --jq '.[0].number // empty')
+          if [ -z "$PR_NUMBER" ]; then
+            echo "No open PR found for ${HEAD_SHA}."
+            echo "merged=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          PR_STATE=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}" --jq '.state')
+          if [ "$PR_STATE" != "open" ]; then
+            echo "PR #${PR_NUMBER} is ${PR_STATE}."
+            echo "merged=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          FILES=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}/files" --paginate --jq '.[].filename')
+          if [ -z "$FILES" ]; then
+            echo "merged=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          CONTENT_ONLY="true"
+          NON_CONTENT=""
+          while IFS= read -r f; do
+            case "$f" in
+              content/*.json|public/images/*)
+                ;;
+              *)
+                CONTENT_ONLY="false"
+                NON_CONTENT="${NON_CONTENT}\n- \`${f}\`"
+                ;;
+            esac
+          done <<< "$FILES"
+
+          if [ "$CONTENT_ONLY" = "true" ]; then
+            gh pr comment "$PR_NUMBER" --repo "$REPO" --body "✅ **Content-only update validated** (\`content/\` & \`public/images/\` only). Auto-merging and publishing to the live site now!"
+            gh pr merge "$PR_NUMBER" --repo "$REPO" --squash --delete-branch
+            echo "merged=true" >> "$GITHUB_OUTPUT"
+          else
+            EXISTING=$(gh api "repos/${REPO}/issues/${PR_NUMBER}/comments" --jq '[.[] | select(.body | contains("touches website code/layout files"))] | length')
+            if [ "$EXISTING" = "0" ]; then
+              gh pr comment "$PR_NUMBER" --repo "$REPO" --body "$(printf '👋 This update touches website code/layout files, so it will wait for @panlybero to review before going live:%b' "$NON_CONTENT")"
+            fi
+            echo "merged=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  build-after-automerge:
+    name: Build site after auto-merge
+    needs: merge-if-content-only
+    if: needs.merge-if-content-only.outputs.merged == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate & build
+        env:
+          VITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: npm run check
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy-after-automerge:
+    name: Deploy to Pages after auto-merge
+    needs: build-after-automerge
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
