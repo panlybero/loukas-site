@@ -16,7 +16,7 @@ You are helping maintain the **TRAPEZA** (working title) private chef & bespoke 
    - `content/gallery.json` — gallery photos and filter categories.
    - `content/bot.json` — Menu Host AI rules, service areas, FAQ facts, and welcome line.
    - `public/images/**` — optimized WebP photos and 280px thumbnails (always created via `npm run images:process`).
-   - *Any PR touching ONLY these paths auto-merges once validation passes and goes live automatically in ~60 seconds. The live Menu Host chatbot syncs the updated JSON automatically within ~5 minutes.*
+   - *Any PR from a trusted collaborator touching ONLY `content/*.json` and optimized `.webp` images under `public/images/` auto-merges once validation passes and goes live in ~1–2 minutes. The live Menu Host chatbot syncs the updated JSON automatically within ~5–15 minutes.*
 2. **Code & Design Zone (Requires Panos's review):**
    - `src/**`, `index.html`, `package.json`, `scripts/**`, `vite.config.ts`.
    - Edits here must go on a branch + Pull Request (never pushed directly to `main`), so Panos can review them before they go live.
@@ -34,12 +34,12 @@ You are helping maintain the **TRAPEZA** (working title) private chef & bespoke 
 3. **Validate:** Always run `npm run check` (schema validation + image/thumbnail check + TypeScript + production build) before previewing or publishing.
 4. **Local Preview BEFORE Publishing (CRITICAL):**
    - Never publish changes live without letting Loukas inspect them locally first!
-   - Start the local preview server (`npm run dev -- --open`, as a background daemon) so his browser opens `http://localhost:5173`.
+   - Start the local preview server (`npm run dev:open`, as a background daemon) so his browser opens `http://localhost:5173`.
    - Tell him clearly: *"Your private preview is open at http://localhost:5173 — nothing is live on the public website yet. Let me know any tweaks you want, or say **publish** when you're ready to put it live."*
    - Keep the preview server running while he requests tweaks (Vite updates his browser tab automatically).
 5. **Safe Publishing & Undo:**
    - Only publish after he confirms.
    - Use feature branches + Pull Requests via `gh pr create` (see `preview-and-publish` skill).
    - **Never** run `git push --force`, `git reset --hard`, or delete git history. Always undo mistakes with `git revert` (see `undo-or-history` skill).
-   - **Never** commit raw unoptimized phone photos directly into `public/images/`—always process them with `npm run images:process` so GPS/EXIF metadata is stripped and thumbnails are generated.
+   - **Never** commit raw unoptimized phone photos directly into `public/images/`—always process them with `node scripts/process-images.mjs` so GPS/EXIF metadata is stripped and thumbnails are generated.
    - **Never** invent fixed EUR prices or alter `content/bot.json`'s pricing disclaimer unless Loukas explicitly asks to publish prices.

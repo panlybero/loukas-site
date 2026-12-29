@@ -1,26 +1,17 @@
 import React from 'react';
-import { BookOpen, Image as ImageIcon, UtensilsCrossed } from 'lucide-react';
-import type { GalleryPhoto, SampleMenu, ServicePillar } from '../../content/schema';
-import type { PeekTarget } from './ConciergePeekModal';
+import { UtensilsCrossed } from 'lucide-react';
+import type { SampleMenu } from '../../content/schema';
 
 interface ChatMarkdownProps {
   text: string;
   menus: SampleMenu[];
-  gallery: GalleryPhoto[];
-  services: ServicePillar[];
-  onPeek: (target: PeekTarget) => void;
+  onPeekMenu: (menu: SampleMenu) => void;
 }
 
 const CHIP_CLS =
   'inline-flex items-center gap-1 align-baseline px-1.5 py-[1px] mx-[1px] rounded-md bg-[#C69C76]/15 text-[#E8CFAF] border border-[#C69C76]/35 hover:bg-[#C69C76]/25 transition-colors font-medium text-[13.5px] leading-snug cursor-pointer';
 
-export const ChatMarkdown: React.FC<ChatMarkdownProps> = ({
-  text,
-  menus,
-  gallery,
-  services,
-  onPeek,
-}) => {
+export const ChatMarkdown: React.FC<ChatMarkdownProps> = ({ text, menus, onPeekMenu }) => {
   const lines = text.split('\n');
   const elements: React.ReactNode[] = [];
   let listItems: string[] = [];
@@ -40,42 +31,10 @@ export const ChatMarkdown: React.FC<ChatMarkdownProps> = ({
               <button
                 key={i}
                 type="button"
-                onClick={() => onPeek({ kind: 'menu', item: menu })}
+                onClick={() => onPeekMenu(menu)}
                 className={CHIP_CLS}
               >
                 <UtensilsCrossed className="w-3 h-3 shrink-0 opacity-80" />
-                <span>{label}</span>
-              </button>
-            );
-          }
-        } else if (href.startsWith('dish:')) {
-          const id = href.slice(5).trim();
-          const dish = gallery.find((g) => g.id === id);
-          if (dish) {
-            return (
-              <button
-                key={i}
-                type="button"
-                onClick={() => onPeek({ kind: 'dish', item: dish })}
-                className={CHIP_CLS}
-              >
-                <ImageIcon className="w-3 h-3 shrink-0 opacity-80" />
-                <span>{label}</span>
-              </button>
-            );
-          }
-        } else if (href.startsWith('service:')) {
-          const id = href.slice(8).trim();
-          const svc = services.find((s) => s.id === id);
-          if (svc) {
-            return (
-              <button
-                key={i}
-                type="button"
-                onClick={() => onPeek({ kind: 'service', item: svc })}
-                className={CHIP_CLS}
-              >
-                <BookOpen className="w-3 h-3 shrink-0 opacity-80" />
                 <span>{label}</span>
               </button>
             );

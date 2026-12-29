@@ -21,11 +21,17 @@ export interface ChecklistState {
 
 export interface StreamHandlers {
   onStatus?: (label: string) => void;
-  onToolStart?: (tool: string, label: string) => void;
-  onToolEnd?: (tool: string, label: string) => void;
   onToken?: (chunk: string) => void;
   onBriefUpdate?: (patch: Partial<EventBrief>, checklist?: ChecklistState) => void;
   onQuoteSubmitted?: (inquiry: SubmittedInquiry) => void;
+}
+
+export class ApiRequestError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
 }
 
 export async function streamConciergeMessage(
@@ -38,7 +44,7 @@ export async function streamConciergeMessage(
   },
   handlers: StreamHandlers,
   signal?: AbortSignal,
-): Promise<{ success: boolean; text?: string; error?: string }> {
+): Promise<{ success: boolean; text?: string; error?: string; aborted?: boolean }> {
   try {
     const res = await fetch(`${getApiBaseUrl()}/api/chat/stream`, {
       method: 'POST',
@@ -62,6 +68,7 @@ export async function streamConciergeMessage(
     const decoder = new TextDecoder();
     let buffer = '';
     let finalText = '';
+    let streamError: string | undefined;
 
     const handleBlock = (block: string) => {
       const dataLines = block
@@ -74,7 +81,6 @@ export async function streamConciergeMessage(
         const ev = JSON.parse(dataLines.join('\n')) as {
           type: string;
           label?: string;
-          tool?: string;
           text?: string;
           brief?: Partial<EventBrief>;
           checklist?: ChecklistState;
@@ -83,10 +89,6 @@ export async function streamConciergeMessage(
         };
         if (ev.type === 'status' && ev.label) {
           handlers.onStatus?.(ev.label);
-        } else if (ev.type === 'tool_start') {
-          handlers.onToolStart?.(ev.tool || 'tool', ev.label || 'Checking details…');
-        } else if (ev.type === 'tool_end') {
-          handlers.onToolEnd?.(ev.tool || 'tool', ev.label || 'Done');
         } else if (ev.type === 'token' && ev.text) {
           finalText += ev.text;
           handlers.onToken?.(ev.text);
@@ -96,16 +98,16 @@ export async function streamConciergeMessage(
           handlers.onQuoteSubmitted?.(ev.inquiry);
         } else if (ev.type === 'done' && ev.text) {
           finalText = ev.text;
+        } else if (ev.type === 'error') {
+          streamError = ev.error || 'Menu Host hit a brief hiccup. Please try again.';
         }
       } catch {
-        // Ignore malformed chunks
+        // Ignore malformed SSE chunks
       }
     };
 
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n');
+    const drainBuffer = () => {
+      buffer = buffer.replace(/\r\n/g, '\n');
       let sep = buffer.indexOf('\n\n');
       while (sep !== -1) {
         const block = buffer.slice(0, sep).trim();
@@ -113,13 +115,25 @@ export async function streamConciergeMessage(
         if (block) handleBlock(block);
         sep = buffer.indexOf('\n\n');
       }
+    };
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      drainBuffer();
     }
+    buffer += decoder.decode();
+    drainBuffer();
     if (buffer.trim()) handleBlock(buffer.trim());
 
+    if (streamError && !finalText) {
+      return { success: false, error: streamError };
+    }
     return { success: true, text: finalText };
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') {
-      return { success: false, error: 'Stopped.' };
+      return { success: false, aborted: true };
     }
     return {
       success: false,
@@ -133,6 +147,7 @@ export async function submitInquiryRequest(payload: {
   brief: EventBrief;
   summary: string;
   transcript?: WireMessage[];
+  website?: string;
 }): Promise<SubmittedInquiry> {
   const res = await fetch(`${getApiBaseUrl()}/api/inquiries`, {
     method: 'POST',
@@ -140,7 +155,14 @@ export async function submitInquiryRequest(payload: {
     body: JSON.stringify(payload),
   });
   if (!res.ok) {
-    throw new Error(`Failed to submit inquiry (${res.status})`);
+    let detail = `Failed to submit inquiry (${res.status})`;
+    try {
+      const data = (await res.json()) as { detail?: string };
+      if (data.detail) detail = data.detail;
+    } catch {
+      // ignore non-json error bodies
+    }
+    throw new ApiRequestError(res.status, detail);
   }
   return (await res.json()) as SubmittedInquiry;
 }

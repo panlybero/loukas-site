@@ -6,12 +6,30 @@ export type ServiceTrack = z.infer<typeof serviceTrackSchema>;
 export const pageIdSchema = z.enum(['home', 'private-chef', 'catering', 'gallery', 'inquire']);
 export type PageId = z.infer<typeof pageIdSchema>;
 
+const safeImagePathSchema = z
+  .string()
+  .regex(
+    /^\/images\/(dishes|editorial|menu-dishes)\/[a-z0-9-]+\.webp$/,
+    'Image path must be /images/<dishes|editorial|menu-dishes>/<kebab-case>.webp',
+  );
+
+const httpsUrlSchema = z
+  .string()
+  .url()
+  .refine((u) => {
+    try {
+      return new URL(u).protocol === 'https:';
+    } catch {
+      return false;
+    }
+  }, 'URL must use https://');
+
 export const courseItemSchema = z.object({
   id: z.string().min(1),
   course: z.string().min(1),
   name: z.string().min(1),
   description: z.string().min(1),
-  image: z.string().startsWith('/images/').optional(),
+  image: safeImagePathSchema.optional(),
   dietary: z.array(z.string().min(1)).optional(),
   swapIdeas: z.array(z.string().min(1)).optional(),
   recipeNotes: z.string().optional(),
@@ -31,7 +49,7 @@ export const sampleMenuSchema = z.object({
   idealFor: z.string().min(1),
   courseCountLabel: z.string().min(1),
   indicativeRange: z.string().min(1),
-  heroImage: z.string().startsWith('/images/'),
+  heroImage: safeImagePathSchema,
   sourceNote: z.string().optional(),
   courses: z.array(courseItemSchema).min(1),
 });
@@ -46,7 +64,7 @@ export type MenuCatalog = z.infer<typeof menuCatalogSchema>;
 
 export const galleryPhotoSchema = z.object({
   id: z.string().min(1),
-  src: z.string().startsWith('/images/'),
+  src: safeImagePathSchema,
   title: z.string().min(1),
   subtitle: z.string().min(1),
   category: z.string().min(1),
@@ -67,7 +85,7 @@ export const servicePillarSchema = z.object({
   title: z.string().min(1),
   summary: z.string().min(1),
   details: z.array(z.string().min(1)).min(1),
-  image: z.string().startsWith('/images/'),
+  image: safeImagePathSchema,
   imageCaption: z.string().min(1),
 });
 export type ServicePillar = z.infer<typeof servicePillarSchema>;
@@ -102,16 +120,16 @@ export const siteConfigSchema = z.object({
     phone: z.string().min(5),
     phoneRaw: z.string().regex(/^\d{7,15}$/, 'phoneRaw must be digits only (country code + number)'),
     instagramHandle: z.string().min(1),
-    instagramUrl: z.string().url(),
+    instagramUrl: httpsUrlSchema,
     seoTitle: z.string().min(1),
     seoDescription: z.string().min(1),
   }),
   heroImages: z.object({
-    privateChef: z.string().startsWith('/images/'),
-    catering: z.string().startsWith('/images/'),
-    sunlit: z.string().startsWith('/images/'),
-    editorialFeature: z.string().startsWith('/images/'),
-    focaccia: z.string().startsWith('/images/'),
+    privateChef: safeImagePathSchema,
+    catering: safeImagePathSchema,
+    sunlit: safeImagePathSchema,
+    editorialFeature: safeImagePathSchema,
+    focaccia: safeImagePathSchema,
   }),
   home: z.object({
     headline: z.string().min(1),
@@ -200,7 +218,6 @@ export interface EventBrief {
   customizations?: string[];
   dietaryRequirements?: string[];
   addOns?: string[];
-  budgetNotes?: string;
   clientName?: string;
   clientEmail?: string;
   clientPhone?: string;
@@ -210,7 +227,6 @@ export interface EventBrief {
 export interface ConciergeTriggerPayload {
   prompt?: string;
   menuId?: string;
-  occasion?: string;
 }
 
 export interface SubmittedInquiry {
@@ -219,4 +235,5 @@ export interface SubmittedInquiry {
   brief: EventBrief;
   summary: string;
   transcriptLength: number;
+  emailDelivered?: boolean;
 }

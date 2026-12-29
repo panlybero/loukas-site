@@ -1,12 +1,16 @@
 import React, { useState } from 'react';
-import { Check, MessageSquare, Send } from 'lucide-react';
+import { AlertTriangle, Check, MessageSquare, Send } from 'lucide-react';
 import type { EventBrief, SampleMenu, SiteConfig, SubmittedInquiry } from '../../content/schema';
-import { buildMailtoLink, buildWhatsAppLink } from '../../lib/conciergeApi';
+import { ApiRequestError, buildMailtoLink, buildWhatsAppLink } from '../../lib/conciergeApi';
 
 interface DirectInquiryFormProps {
   site: SiteConfig;
   menus: SampleMenu[];
-  onSubmitDirectInquiry: (brief: EventBrief, notes?: string) => Promise<SubmittedInquiry>;
+  onSubmitDirectInquiry: (
+    brief: EventBrief,
+    notes?: string,
+    website?: string,
+  ) => Promise<SubmittedInquiry>;
   onOpenConcierge: (prompt?: string) => void;
 }
 
@@ -20,7 +24,7 @@ export const DirectInquiryForm: React.FC<DirectInquiryFormProps> = ({
   onSubmitDirectInquiry,
   onOpenConcierge,
 }) => {
-  const [form, setForm] = useState({
+  const makeInitialForm = () => ({
     clientName: '',
     clientEmail: '',
     clientPhone: '',
@@ -31,7 +35,10 @@ export const DirectInquiryForm: React.FC<DirectInquiryFormProps> = ({
     baseMenu: menus[0]?.name || 'Completely Bespoke Menu',
     dietary: '',
     notes: '',
+    website: '', // Invisible honeypot field for automated bots
   });
+
+  const [form, setForm] = useState(makeInitialForm);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [submitted, setSubmitted] = useState<SubmittedInquiry | null>(null);
@@ -48,7 +55,7 @@ export const DirectInquiryForm: React.FC<DirectInquiryFormProps> = ({
         clientPhone: form.clientPhone.trim() || undefined,
         eventType: form.eventType,
         date: form.date || undefined,
-        location: form.location || undefined,
+        location: form.location.trim() || undefined,
         guestCount: form.guestCount || undefined,
         baseMenu: form.baseMenu,
         dietaryRequirements: form.dietary
@@ -59,18 +66,25 @@ export const DirectInquiryForm: React.FC<DirectInquiryFormProps> = ({
           : [],
         additionalNotes: form.notes.trim() || undefined,
       };
-      const res = await onSubmitDirectInquiry(brief, form.notes.trim());
+      const res = await onSubmitDirectInquiry(brief, form.notes.trim(), form.website);
       setSubmitted(res);
-    } catch {
-      setSubmitError(
-        `We couldn't reach our kitchen inbox just now. Please try again or reach us directly at ${site.brand.email}.`,
-      );
+    } catch (err) {
+      if (err instanceof ApiRequestError && err.status === 429) {
+        setSubmitError('Too many requests from this device right now. Please wait a bit or message us on WhatsApp.');
+      } else if (err instanceof ApiRequestError && err.status === 400) {
+        setSubmitError(err.message);
+      } else {
+        setSubmitError(
+          `We couldn't reach our kitchen inbox just now. Please try again or reach us directly at ${site.brand.email}.`,
+        );
+      }
     } finally {
       setSubmitting(false);
     }
   };
 
   if (submitted) {
+    const emailFailed = submitted.emailDelivered === false;
     const waUrl = buildWhatsAppLink(
       site.brand.name,
       site.brand.phoneRaw,
@@ -82,20 +96,26 @@ export const DirectInquiryForm: React.FC<DirectInquiryFormProps> = ({
     return (
       <div className="border border-[#C69C76]/40 bg-[#221F1B] p-8 md:p-10">
         <div className="flex items-center gap-3 mb-4">
-          <span className="w-9 h-9 rounded-full bg-[#C69C76]/15 text-[#C69C76] flex items-center justify-center">
-            <Check className="w-5 h-5" />
+          <span
+            className={`w-9 h-9 rounded-full flex items-center justify-center ${
+              emailFailed ? 'bg-amber-500/15 text-amber-400' : 'bg-[#C69C76]/15 text-[#C69C76]'
+            }`}
+          >
+            {emailFailed ? <AlertTriangle className="w-5 h-5" /> : <Check className="w-5 h-5" />}
           </span>
           <div>
             <p className="text-xs uppercase tracking-[0.18em] text-[#C69C76]">
               Proposal Brief Received · {submitted.id}
             </p>
-            <h3 className="text-xl font-medium text-[#F2ECE2]">Our kitchen has your event brief</h3>
+            <h3 className="text-xl font-medium text-[#F2ECE2]">
+              {emailFailed ? 'Please confirm via WhatsApp or Email' : 'Our kitchen has your event brief'}
+            </h3>
           </div>
         </div>
         <p className="text-sm leading-relaxed mb-6 text-[#B5ADA0]">
-          Your request has been sent straight to our kitchen team and we typically respond within 24 hours
-          with a tailored seasonal menu proposal. Want immediate confirmation? Send your formatted brief
-          directly via WhatsApp or email:
+          {emailFailed
+            ? 'Your brief was recorded, but our automated email notification hit a temporary snag. Tap WhatsApp or Email below to send your pre-filled brief straight to our kitchen:'
+            : 'Your request has been sent straight to our kitchen team and we typically respond within 24 hours with a tailored seasonal menu proposal. Want immediate confirmation? Send your formatted brief directly via WhatsApp or email:'}
         </p>
         <div className="flex flex-wrap gap-3">
           <a
@@ -114,7 +134,10 @@ export const DirectInquiryForm: React.FC<DirectInquiryFormProps> = ({
           </a>
           <button
             type="button"
-            onClick={() => setSubmitted(null)}
+            onClick={() => {
+              setSubmitted(null);
+              setForm(makeInitialForm());
+            }}
             className="px-4 py-2.5 text-xs underline underline-offset-4 cursor-pointer text-[#9A9285]"
           >
             Submit another inquiry
@@ -126,6 +149,20 @@ export const DirectInquiryForm: React.FC<DirectInquiryFormProps> = ({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
+      {/* Honeypot field — hidden from humans, traps automated spam bots */}
+      <div className="hidden" aria-hidden="true">
+        <label htmlFor="inq-website">Website</label>
+        <input
+          id="inq-website"
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={form.website}
+          onChange={(e) => setForm({ ...form, website: e.target.value })}
+        />
+      </div>
+
       <div className="p-5 border border-[#322D27] bg-[#211E1A] flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
         <div className="text-xs">
           <span className="font-medium text-[#D2AE8A]">Prefer chat?</span>{' '}
@@ -145,8 +182,11 @@ export const DirectInquiryForm: React.FC<DirectInquiryFormProps> = ({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className={LABEL_CLS}>Your Name *</label>
+          <label htmlFor="inq-name" className={LABEL_CLS}>
+            Your Name *
+          </label>
           <input
+            id="inq-name"
             required
             type="text"
             placeholder="Elena Papadopoulou"
@@ -156,8 +196,11 @@ export const DirectInquiryForm: React.FC<DirectInquiryFormProps> = ({
           />
         </div>
         <div>
-          <label className={LABEL_CLS}>Email Address *</label>
+          <label htmlFor="inq-email" className={LABEL_CLS}>
+            Email Address *
+          </label>
           <input
+            id="inq-email"
             required
             type="email"
             placeholder="elena@example.com"
@@ -170,8 +213,11 @@ export const DirectInquiryForm: React.FC<DirectInquiryFormProps> = ({
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
-          <label className={LABEL_CLS}>Phone / WhatsApp</label>
+          <label htmlFor="inq-phone" className={LABEL_CLS}>
+            Phone / WhatsApp
+          </label>
           <input
+            id="inq-phone"
             type="tel"
             placeholder="+30 69..."
             value={form.clientPhone}
@@ -180,17 +226,23 @@ export const DirectInquiryForm: React.FC<DirectInquiryFormProps> = ({
           />
         </div>
         <div>
-          <label className={LABEL_CLS}>Target Date</label>
+          <label htmlFor="inq-date" className={LABEL_CLS}>
+            Target Date
+          </label>
           <input
+            id="inq-date"
             type="date"
             value={form.date}
             onChange={(e) => setForm({ ...form, date: e.target.value })}
-            className={INPUT_CLS}
+            className={`${INPUT_CLS} [color-scheme:dark]`}
           />
         </div>
         <div>
-          <label className={LABEL_CLS}>Guest Count</label>
+          <label htmlFor="inq-guests" className={LABEL_CLS}>
+            Guest Count
+          </label>
           <input
+            id="inq-guests"
             type="number"
             min={2}
             max={200}
@@ -203,8 +255,11 @@ export const DirectInquiryForm: React.FC<DirectInquiryFormProps> = ({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className={LABEL_CLS}>Occasion Type</label>
+          <label htmlFor="inq-occasion" className={LABEL_CLS}>
+            Occasion Type
+          </label>
           <select
+            id="inq-occasion"
             value={form.eventType}
             onChange={(e) => setForm({ ...form, eventType: e.target.value })}
             className={INPUT_CLS}
@@ -215,8 +270,11 @@ export const DirectInquiryForm: React.FC<DirectInquiryFormProps> = ({
           </select>
         </div>
         <div>
-          <label className={LABEL_CLS}>Starting Menu Inspiration</label>
+          <label htmlFor="inq-menu" className={LABEL_CLS}>
+            Starting Menu Inspiration
+          </label>
           <select
+            id="inq-menu"
             value={form.baseMenu}
             onChange={(e) => setForm({ ...form, baseMenu: e.target.value })}
             className={INPUT_CLS}
@@ -247,8 +305,11 @@ export const DirectInquiryForm: React.FC<DirectInquiryFormProps> = ({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className={LABEL_CLS}>Location / Island / Neighborhood</label>
+          <label htmlFor="inq-location" className={LABEL_CLS}>
+            Location / Island / Neighborhood
+          </label>
           <input
+            id="inq-location"
             type="text"
             placeholder="Vouliagmeni, Mykonos, Kolonaki..."
             value={form.location}
@@ -257,8 +318,11 @@ export const DirectInquiryForm: React.FC<DirectInquiryFormProps> = ({
           />
         </div>
         <div>
-          <label className={LABEL_CLS}>Dietary Requirements (comma-separated)</label>
+          <label htmlFor="inq-dietary" className={LABEL_CLS}>
+            Dietary Requirements (comma-separated)
+          </label>
           <input
+            id="inq-dietary"
             type="text"
             placeholder="2 gluten-free, 1 pescatarian..."
             value={form.dietary}
@@ -269,8 +333,11 @@ export const DirectInquiryForm: React.FC<DirectInquiryFormProps> = ({
       </div>
 
       <div>
-        <label className={LABEL_CLS}>Course Swaps, Wine Notes &amp; Event Details</label>
+        <label htmlFor="inq-notes" className={LABEL_CLS}>
+          Course Swaps, Wine Notes &amp; Event Details
+        </label>
         <textarea
+          id="inq-notes"
           rows={4}
           placeholder="Tell us about your kitchen setup, service timing, favorite flavors, or any add-on canapés..."
           value={form.notes}

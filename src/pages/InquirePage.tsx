@@ -11,7 +11,11 @@ import { DirectInquiryForm } from '../components/inquiry/DirectInquiryForm';
 interface InquirePageProps {
   site: SiteConfig;
   menus: SampleMenu[];
-  onSubmitDirectInquiry: (brief: EventBrief, notes?: string) => Promise<SubmittedInquiry>;
+  onSubmitDirectInquiry: (
+    brief: EventBrief,
+    notes?: string,
+    website?: string,
+  ) => Promise<SubmittedInquiry>;
   onOpenConcierge: (payload?: ConciergeTriggerPayload) => void;
 }
 

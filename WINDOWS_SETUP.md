@@ -1,7 +1,7 @@
 # Windows Laptop Setup Guide (for Antigravity)
 
 > **For Panos:** Open **Antigravity** on Loukas's Windows laptop and tell the agent:
-> *"Follow the setup instructions in `WINDOWS_SETUP.md` (or from `https://raw.githubusercontent.com/panlybero/loukas-site/main/WINDOWS_SETUP.md`) to set up Loukas's laptop for editing his website."*
+> *"Follow the setup instructions at `https://raw.githubusercontent.com/panlybero/loukas-site/main/WINDOWS_SETUP.md` to set up Loukas's laptop for editing his website."*
 
 ---
 
@@ -9,9 +9,10 @@
 
 Follow these steps in order on Windows (PowerShell). Keep explanations short and plain—only pause to ask the user when interactive login (GitHub browser sign-in) is needed.
 
-### Step 1: Check & Install Prerequisites (`git`, `node`, `gh`)
-Run in PowerShell to check what is already installed:
+### Step 1: Allow Local npm Scripts in PowerShell & Check Prerequisites (`git`, `node`, `gh`)
+On fresh Windows machines, PowerShell blocks `npm.ps1` by default until `RemoteSigned` is enabled for the current user:
 ```powershell
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
 git --version
 node -v
 npm -v
@@ -60,22 +61,22 @@ if (-not (Test-Path $target)) {
 }
 Set-Location $target
 git checkout main
-git pull --rebase origin main
+git pull --ff-only origin main
 ```
 
 ### Step 4: Install Dependencies & Verify Everything Works
-Inside `$HOME\loukas-site`:
+Inside `$HOME\loukas-site`, use `npm ci` (NOT `npm install`, so `package-lock.json` stays untouched on Windows):
 ```powershell
-npm install
+npm ci
 npm run check
 ```
 Verify that `npm run check` prints:
 `All content files, schemas, menu references, and image assets validated cleanly.` and finishes the Vite build with exit code `0`.
 
 ### Step 5: Test Local Preview
-Start the local preview server in the background and verify it opens in the browser:
+Start the local preview server in the background (daemon mode) and verify it opens in the browser:
 ```powershell
-npm run dev -- --open
+npm run dev:open
 ```
 Confirm the website loads at `http://localhost:5173`.
 

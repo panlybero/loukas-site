@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, Mail, MessageCircle, Send } from 'lucide-react';
+import { AlertTriangle, Check, Mail, MessageCircle, Send } from 'lucide-react';
 import type { EventBrief, SiteConfig, SubmittedInquiry } from '../../content/schema';
 import { buildMailtoLink, buildWhatsAppLink } from '../../lib/conciergeApi';
 
@@ -25,24 +25,32 @@ export const BriefReviewSheet: React.FC<BriefReviewSheetProps> = ({
   onBackToChat,
 }) => {
   if (submittedQuote) {
+    const emailFailed = submittedQuote.emailDelivered === false;
     return (
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-5 space-y-5 concierge-scroll">
         <div className="space-y-5 pt-2">
           <div className="flex items-center gap-3">
-            <span className="w-10 h-10 rounded-full flex items-center justify-center bg-emerald-500/20 text-emerald-300">
-              <Check className="w-5 h-5" />
+            <span
+              className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                emailFailed ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'
+              }`}
+            >
+              {emailFailed ? <AlertTriangle className="w-5 h-5" /> : <Check className="w-5 h-5" />}
             </span>
             <div>
               <p className="text-[11px] uppercase tracking-[0.16em] text-[#D2AE8A]">
                 Reference · {submittedQuote.id}
               </p>
-              <h3 className="text-lg font-medium">Sent to our kitchen</h3>
+              <h3 className="text-lg font-medium">
+                {emailFailed ? 'Please confirm via WhatsApp or Email' : 'Sent to our kitchen'}
+              </h3>
             </div>
           </div>
 
           <p className="text-sm leading-relaxed text-[#BDB5A8]">
-            Your customized menu brief has been emailed to our culinary team. You can also keep or
-            forward a copy via WhatsApp or email:
+            {emailFailed
+              ? 'We logged your brief, but our automated email notification hit a temporary snag. Please tap WhatsApp or Email below so our team sees it immediately:'
+              : 'Your customized menu brief has been emailed to our culinary team. You can also keep or forward a copy via WhatsApp or email:'}
           </p>
 
           <div className="flex flex-col gap-2.5">
@@ -146,23 +154,26 @@ export const BriefReviewSheet: React.FC<BriefReviewSheetProps> = ({
         <p className="text-[11px] uppercase tracking-[0.18em] text-[#D2AE8A]">Your Contact</p>
         <input
           type="text"
+          aria-label="Your name"
           placeholder="Your name *"
           value={brief.clientName || ''}
           onChange={(e) => onChangeBrief((p) => ({ ...p, clientName: e.target.value }))}
           className="w-full px-3.5 py-3 rounded-xl text-base sm:text-sm border bg-[#221F1B] border-[#343029] text-[#F2ECE2] focus:outline-none focus:border-[#C69C76]"
         />
         <input
-          type="text"
-          placeholder="Email or WhatsApp number *"
-          value={brief.clientEmail || brief.clientPhone || ''}
-          onChange={(e) => {
-            const v = e.target.value;
-            if (v.includes('@')) {
-              onChangeBrief((p) => ({ ...p, clientEmail: v, clientPhone: undefined }));
-            } else {
-              onChangeBrief((p) => ({ ...p, clientPhone: v, clientEmail: undefined }));
-            }
-          }}
+          type="email"
+          aria-label="Email address"
+          placeholder="Email address"
+          value={brief.clientEmail || ''}
+          onChange={(e) => onChangeBrief((p) => ({ ...p, clientEmail: e.target.value }))}
+          className="w-full px-3.5 py-3 rounded-xl text-base sm:text-sm border bg-[#221F1B] border-[#343029] text-[#F2ECE2] focus:outline-none focus:border-[#C69C76]"
+        />
+        <input
+          type="tel"
+          aria-label="Phone or WhatsApp number"
+          placeholder="Phone / WhatsApp (optional if email given)"
+          value={brief.clientPhone || ''}
+          onChange={(e) => onChangeBrief((p) => ({ ...p, clientPhone: e.target.value }))}
           className="w-full px-3.5 py-3 rounded-xl text-base sm:text-sm border bg-[#221F1B] border-[#343029] text-[#F2ECE2] focus:outline-none focus:border-[#C69C76]"
         />
         {contactError && <p className="text-xs text-amber-400">{contactError}</p>}

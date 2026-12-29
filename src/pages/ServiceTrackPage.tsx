@@ -1,42 +1,67 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type {
   ConciergeTriggerPayload,
   OccasionFormat,
   PageId,
+  ProcessStep,
   SampleMenu,
-  SiteConfig,
 } from '../content/schema';
 import { resolveAsset } from '../lib/assets';
 import { MenuSpotlight } from '../components/menu/MenuSpotlight';
 import { OccasionsAndProcess } from '../components/menu/OccasionsAndProcess';
 
-interface CateringPageProps {
-  site: SiteConfig;
+interface ServiceTrackCopy {
+  eyebrow: string;
+  headline: string;
+  headlineAccent: string;
+  ctaLabel: string;
+  conciergePrompt: string;
+  menuEyebrow: string;
+  menuCtaPrefix: string;
+  crossLinkLead: string;
+  crossLinkCta: string;
+}
+
+interface ServiceTrackPageProps {
+  track: 'private-chef' | 'catering';
+  copy: ServiceTrackCopy;
+  heroImage: string;
+  heroAlt: string;
   menus: SampleMenu[];
   occasions: OccasionFormat[];
+  processSteps: ProcessStep[];
+  crossLinkTarget: PageId;
   onNavigate: (page: PageId) => void;
   onPreviewDish: (menu: SampleMenu, index: number) => void;
   onOpenConcierge: (payload?: ConciergeTriggerPayload) => void;
 }
 
-export const CateringPage: React.FC<CateringPageProps> = ({
-  site,
+export const ServiceTrackPage: React.FC<ServiceTrackPageProps> = ({
+  track,
+  copy,
+  heroImage,
+  heroAlt,
   menus,
   occasions,
+  processSteps,
+  crossLinkTarget,
   onNavigate,
   onPreviewDish,
   onOpenConcierge,
 }) => {
   const [activeMenuIdx, setActiveMenuIdx] = useState(0);
-  const copy = site.cateringPage;
+
+  useEffect(() => {
+    setActiveMenuIdx(0);
+  }, [track]);
 
   return (
     <main>
       <section className="relative overflow-hidden border-b border-[#2C2822]">
         <div className="absolute inset-0 bg-[#1B1916]">
           <img
-            src={resolveAsset(site.heroImages.catering)}
-            alt={site.home.cateringCard.imageAlt}
+            src={resolveAsset(heroImage)}
+            alt={heroAlt}
             fetchPriority="high"
             decoding="async"
             className="w-full h-full object-cover opacity-45"
@@ -71,17 +96,20 @@ export const CateringPage: React.FC<CateringPageProps> = ({
         onCustomizeMenu={(menu) =>
           onOpenConcierge({
             menuId: menu.id,
-            prompt: `We'd like to build a catering spread starting with ${menu.name}.`,
+            prompt:
+              track === 'catering'
+                ? `We'd like to build a catering spread starting with ${menu.name}.`
+                : `We'd like to book Private Chef Dining starting from ${menu.name}.`,
           })
         }
       />
 
       <OccasionsAndProcess
         occasions={occasions}
-        steps={site.process.catering}
+        steps={processSteps}
         crossLinkLead={copy.crossLinkLead}
         crossLinkCta={copy.crossLinkCta}
-        onCrossLink={() => onNavigate('private-chef')}
+        onCrossLink={() => onNavigate(crossLinkTarget)}
       />
     </main>
   );

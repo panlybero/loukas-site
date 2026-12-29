@@ -12,6 +12,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const contentDir = path.join(rootDir, 'content');
 const publicDir = path.join(rootDir, 'public');
+const imagesRoot = path.join(publicDir, 'images');
 
 const errors: string[] = [];
 
@@ -29,25 +30,59 @@ function readJson(fileName: string): unknown {
   }
 }
 
+/**
+ * Case-sensitive file existence check so Windows NTFS cannot hide a casing typo
+ * that would break Linux CI / GitHub Pages.
+ */
+function existsExactCase(absPath: string): boolean {
+  if (!fs.existsSync(absPath)) return false;
+  const rel = path.relative(publicDir, absPath);
+  if (rel.startsWith('..') || path.isAbsolute(rel)) return false;
+  let current = publicDir;
+  for (const segment of rel.split(path.sep)) {
+    const entries = fs.readdirSync(current);
+    if (!entries.includes(segment)) return false;
+    current = path.join(current, segment);
+  }
+  return true;
+}
+
+/** Reject any non-WebP files (e.g. .svg, .html, .js) anywhere under public/images/. */
+function auditPublicImagesDir(dir: string): void {
+  if (!fs.existsSync(dir)) return;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      auditPublicImagesDir(full);
+    } else if (!/^[a-z0-9-]+\.webp$/.test(entry.name)) {
+      errors.push(
+        `Disallowed file in public/images/: ${path.relative(rootDir, full)} (only lowercase kebab-case .webp images are allowed)`,
+      );
+    }
+  }
+}
+
 function checkImageAsset(imgPath: string | undefined, context: string): void {
   if (!imgPath) return;
   const rel = imgPath.replace(/^\/+/, '');
   const fullPath = path.join(publicDir, rel);
-  if (!fs.existsSync(fullPath)) {
-    errors.push(`Missing image for ${context}: public/${rel}`);
+  if (!existsExactCase(fullPath)) {
+    errors.push(`Missing image (or wrong filename casing) for ${context}: public/${rel}`);
     return;
   }
 
   const thumbRel = rel.replace(/^images\/(dishes|editorial|menu-dishes)\//, 'images/thumbs/$1/');
   if (thumbRel !== rel) {
     const thumbFullPath = path.join(publicDir, thumbRel);
-    if (!fs.existsSync(thumbFullPath)) {
+    if (!existsExactCase(thumbFullPath)) {
       errors.push(
-        `Missing thumbnail for ${context}: public/${thumbRel} (run "npm run images:process" to generate it)`,
+        `Missing thumbnail for ${context}: public/${thumbRel} (run "node scripts/process-images.mjs" to generate it)`,
       );
     }
   }
 }
+
+auditPublicImagesDir(imagesRoot);
 
 const rawSite = readJson('site.json');
 const rawMenus = readJson('menus.json');

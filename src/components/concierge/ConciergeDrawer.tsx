@@ -14,11 +14,16 @@ import type {
   BotConfig,
   ConciergeTriggerPayload,
   EventBrief,
-  GalleryPhoto,
   SampleMenu,
   SiteConfig,
   SubmittedInquiry,
 } from '../../content/schema';
+import {
+  briefPreviewLine,
+  buildBriefSummary,
+  countBriefFields,
+  mergeBrief,
+} from '../../lib/brief';
 import {
   buildWhatsAppLink,
   streamConciergeMessage,
@@ -28,7 +33,7 @@ import {
 } from '../../lib/conciergeApi';
 import { BriefReviewSheet } from './BriefReviewSheet';
 import { ChatMarkdown } from './ChatMarkdown';
-import { ConciergePeekModal, type PeekTarget } from './ConciergePeekModal';
+import { ConciergePeekModal } from './ConciergePeekModal';
 
 interface ChatTurn {
   id: string;
@@ -42,65 +47,22 @@ interface ConciergeDrawerProps {
   site: SiteConfig;
   bot: BotConfig;
   menus: SampleMenu[];
-  gallery: GalleryPhoto[];
   isOpen: boolean;
   pendingPayload: ConciergeTriggerPayload | null;
   onConsumePayload: () => void;
   onOpenChange: (open: boolean) => void;
 }
 
-function mergeBrief(prev: EventBrief, patch: Partial<EventBrief>): EventBrief {
-  const dedupe = (a?: string[], b?: string[]) => {
-    const out = new Set<string>();
-    (a ?? []).forEach((x) => x && out.add(x));
-    (b ?? []).forEach((x) => x && out.add(x));
-    return Array.from(out);
-  };
-  return {
-    ...prev,
-    ...patch,
-    customizations: patch.customizations
-      ? dedupe(prev.customizations, patch.customizations)
-      : prev.customizations,
-    dietaryRequirements: patch.dietaryRequirements
-      ? dedupe(prev.dietaryRequirements, patch.dietaryRequirements)
-      : prev.dietaryRequirements,
-    addOns: patch.addOns ? dedupe(prev.addOns, patch.addOns) : prev.addOns,
-  };
-}
-
-function countBriefFields(b: EventBrief): number {
-  let n = 0;
-  if (b.eventType) n += 1;
-  if (b.date) n += 1;
-  if (b.location) n += 1;
-  if (b.guestCount) n += 1;
-  if (b.baseMenu) n += 1;
-  if (b.dietaryRequirements?.length) n += 1;
-  if (b.customizations?.length) n += 1;
-  if (b.addOns?.length) n += 1;
-  return n;
-}
-
-function briefPreviewLine(b: EventBrief): string {
-  const parts = [
-    b.baseMenu,
-    b.guestCount ? `${b.guestCount} guests` : null,
-    b.date,
-    b.location,
-  ].filter(Boolean);
-  return parts.join(' · ') || 'Draft menu brief';
-}
-
 function formatTime(d: Date): string {
   return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
+
+const SIMPLE_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const ConciergeDrawer: React.FC<ConciergeDrawerProps> = ({
   site,
   bot,
   menus,
-  gallery,
   isOpen,
   pendingPayload,
   onConsumePayload,
@@ -114,7 +76,7 @@ export const ConciergeDrawer: React.FC<ConciergeDrawerProps> = ({
   const [brief, setBrief] = useState<EventBrief>({});
   const [checklist, setChecklist] = useState<ChecklistState | null>(null);
   const [showBriefSheet, setShowBriefSheet] = useState(false);
-  const [peekTarget, setPeekTarget] = useState<PeekTarget | null>(null);
+  const [peekMenu, setPeekMenu] = useState<SampleMenu | null>(null);
   const [submittingQuote, setSubmittingQuote] = useState(false);
   const [submittedQuote, setSubmittedQuote] = useState<SubmittedInquiry | null>(null);
   const [contactError, setContactError] = useState('');
@@ -129,6 +91,7 @@ export const ConciergeDrawer: React.FC<ConciergeDrawerProps> = ({
   const stickToBottomRef = useRef(true);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const requestIdRef = useRef(0);
   const messagesRef = useRef<ChatTurn[]>(messages);
   messagesRef.current = messages;
   const briefRef = useRef<EventBrief>(brief);
@@ -153,6 +116,14 @@ export const ConciergeDrawer: React.FC<ConciergeDrawerProps> = ({
     stickToBottomRef.current = distanceFromBottom < 80;
   };
 
+  // Abort any active stream on unmount
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
+
+  // Body scroll lock with instant scroll restoration (avoids smooth-scroll jump on close)
   useEffect(() => {
     if (!isOpen) return;
     const savedScrollY = window.scrollY;
@@ -179,7 +150,7 @@ export const ConciergeDrawer: React.FC<ConciergeDrawerProps> = ({
       document.body.style.right = prev.right;
       document.body.style.width = prev.width;
       document.body.style.overflow = prev.overflow;
-      window.scrollTo(0, savedScrollY);
+      window.scrollTo({ top: savedScrollY, behavior: 'instant' });
     };
   }, [isOpen]);
 
@@ -192,12 +163,13 @@ export const ConciergeDrawer: React.FC<ConciergeDrawerProps> = ({
     const vv = window.visualViewport;
     if (!vv) return;
 
-    const baselineHeight = Math.max(window.innerHeight, vv.height);
+    let baselineHeight = Math.max(window.innerHeight, vv.height);
     let prevHeight = Math.round(vv.height);
 
     const syncViewport = () => {
       const nextHeight = Math.round(vv.height);
       const nextTop = Math.max(0, Math.round(vv.offsetTop));
+      if (nextHeight > baselineHeight) baselineHeight = nextHeight;
       const keyboardOpen = baselineHeight - nextHeight > 110;
       const shrank = nextHeight < prevHeight;
       prevHeight = nextHeight;
@@ -208,12 +180,19 @@ export const ConciergeDrawer: React.FC<ConciergeDrawerProps> = ({
       }
     };
 
+    const onOrientation = () => {
+      baselineHeight = window.innerHeight;
+      syncViewport();
+    };
+
     syncViewport();
     vv.addEventListener('resize', syncViewport);
     vv.addEventListener('scroll', syncViewport);
+    window.addEventListener('orientationchange', onOrientation);
     return () => {
       vv.removeEventListener('resize', syncViewport);
       vv.removeEventListener('scroll', syncViewport);
+      window.removeEventListener('orientationchange', onOrientation);
     };
   }, [isOpen, scrollToBottom]);
 
@@ -240,9 +219,12 @@ export const ConciergeDrawer: React.FC<ConciergeDrawerProps> = ({
   }, [inputText]);
 
   const sendQuery = useCallback(
-    async (rawQuery: string) => {
+    async (rawQuery: string, briefOverride?: EventBrief) => {
       const trimmed = rawQuery.trim();
       if (!trimmed || isLoading) return;
+
+      const reqId = ++requestIdRef.current;
+      const effectiveBrief = briefOverride ?? briefRef.current;
 
       const priorWire: WireMessage[] = messagesRef.current
         .filter((m) => m.text.trim().length > 0)
@@ -280,42 +262,61 @@ export const ConciergeDrawer: React.FC<ConciergeDrawerProps> = ({
           sessionId,
           messages: priorWire,
           currentMessage: trimmed,
-          currentBrief: briefRef.current,
+          currentBrief: effectiveBrief,
           submittedRefId: submittedRef.current?.id ?? null,
         },
         {
-          onStatus: (label) => setLiveStatus(label.toLowerCase().replace(/\.+$/, '…')),
-          onToolStart: (_tool, label) => setLiveStatus(`${label.toLowerCase()}…`),
-          onToolEnd: () => setLiveStatus('typing…'),
+          onStatus: (label) => {
+            if (requestIdRef.current === reqId) {
+              setLiveStatus(label.toLowerCase().replace(/\.+$/, '…'));
+            }
+          },
           onToken: (chunk) => {
-            setMessages((prev) =>
-              prev.map((m) => (m.id === botId ? { ...m, text: m.text + chunk } : m)),
-            );
+            if (requestIdRef.current === reqId) {
+              setMessages((prev) =>
+                prev.map((m) => (m.id === botId ? { ...m, text: m.text + chunk } : m)),
+              );
+            }
           },
           onBriefUpdate: (patch, nextChecklist) => {
-            setBrief((prev) => mergeBrief(prev, patch));
-            if (nextChecklist) setChecklist(nextChecklist);
+            if (requestIdRef.current === reqId) {
+              setBrief((prev) => mergeBrief(prev, patch));
+              if (nextChecklist) setChecklist(nextChecklist);
+            }
           },
           onQuoteSubmitted: (inquiry) => {
-            setSubmittedQuote(inquiry);
+            if (requestIdRef.current === reqId) {
+              setSubmittedQuote(inquiry);
+            }
           },
         },
         controller.signal,
       );
 
-      setMessages((prev) =>
-        prev.map((m) =>
-          m.id === botId
-            ? {
-                ...m,
-                text: res.success
-                  ? m.text || res.text || 'How else can we tailor your menu?'
-                  : m.text || res.error || 'Connection interrupted. Please try again.',
-                isStreaming: false,
-              }
-            : m,
-        ),
-      );
+      // Ignore stale responses if conversation was reset or superseded
+      if (requestIdRef.current !== reqId) return;
+
+      if (res.aborted) {
+        setMessages((prev) =>
+          prev
+            .map((m) => (m.id === botId ? { ...m, isStreaming: false } : m))
+            .filter((m) => !(m.id === botId && !m.text.trim())),
+        );
+      } else {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === botId
+              ? {
+                  ...m,
+                  text: res.success
+                    ? m.text || res.text || 'How else can we tailor your menu?'
+                    : m.text || res.error || 'Connection interrupted. Please try again.',
+                  isStreaming: false,
+                }
+              : m,
+          ),
+        );
+      }
       setIsLoading(false);
       setLiveStatus(null);
       abortRef.current = null;
@@ -346,19 +347,22 @@ export const ConciergeDrawer: React.FC<ConciergeDrawerProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [isOpen, onOpenChange, showBriefSheet]);
 
+  // Contextual trigger from menu CTAs (computes nextBrief synchronously so first turn includes baseMenu)
   useEffect(() => {
-    if (!isOpen || !pendingPayload) return;
+    if (!isOpen || !pendingPayload || isLoading) return;
+    let nextBrief = briefRef.current;
     if (pendingPayload.menuId) {
       const menu = menus.find((m) => m.id === pendingPayload.menuId);
       if (menu) {
-        setBrief((prev) => mergeBrief(prev, { baseMenu: menu.name }));
+        nextBrief = mergeBrief(nextBrief, { baseMenu: menu.name });
+        setBrief(nextBrief);
       }
     }
     if (pendingPayload.prompt) {
-      void sendQuery(pendingPayload.prompt);
+      void sendQuery(pendingPayload.prompt, nextBrief);
     }
     onConsumePayload();
-  }, [isOpen, pendingPayload, menus, onConsumePayload, sendQuery]);
+  }, [isOpen, pendingPayload, isLoading, menus, onConsumePayload, sendQuery]);
 
   useEffect(() => {
     if (isOpen && !showBriefSheet && window.innerWidth >= 768) {
@@ -368,7 +372,9 @@ export const ConciergeDrawer: React.FC<ConciergeDrawerProps> = ({
   }, [isOpen, showBriefSheet]);
 
   const handleClear = () => {
+    requestIdRef.current += 1;
     abortRef.current?.abort();
+    abortRef.current = null;
     setMessages([]);
     setBrief({});
     setChecklist(null);
@@ -380,32 +386,40 @@ export const ConciergeDrawer: React.FC<ConciergeDrawerProps> = ({
   };
 
   const handleSendQuote = async () => {
-    if (!brief.clientName?.trim() || (!brief.clientEmail?.trim() && !brief.clientPhone?.trim())) {
-      setContactError('Add your name and email or WhatsApp so our kitchen can reply.');
+    const name = brief.clientName?.trim();
+    const email = brief.clientEmail?.trim();
+    const phone = brief.clientPhone?.trim();
+
+    if (!name || (!email && !phone)) {
+      setContactError('Add your name and either an email address or WhatsApp number so our kitchen can reply.');
       return;
     }
+    if (email && !SIMPLE_EMAIL_RE.test(email)) {
+      setContactError('Please enter a valid email address.');
+      return;
+    }
+
     setContactError('');
     setSubmittingQuote(true);
     try {
       const transcript: WireMessage[] = messages
         .filter((m) => m.text.trim())
         .map((m) => ({ role: m.role, content: m.text }));
-      const summaryParts = [
-        brief.eventType || 'Private Culinary Event',
-        brief.guestCount ? `${brief.guestCount} guests` : null,
-        brief.date || null,
-        brief.location || null,
-        brief.baseMenu ? `Base: ${brief.baseMenu}` : null,
-      ].filter(Boolean);
+      const cleanedBrief: EventBrief = {
+        ...brief,
+        clientName: name,
+        clientEmail: email || undefined,
+        clientPhone: phone || undefined,
+      };
       const created = await submitInquiryRequest({
         sessionId,
-        brief,
-        summary: summaryParts.join(' · '),
+        brief: cleanedBrief,
+        summary: buildBriefSummary(cleanedBrief),
         transcript,
       });
       setSubmittedQuote(created);
     } catch {
-      setContactError('Could not send right now — try WhatsApp or Email directly.');
+      setContactError('Could not send right now — please try again or use WhatsApp/Email directly.');
     } finally {
       setSubmittingQuote(false);
     }
@@ -452,6 +466,7 @@ export const ConciergeDrawer: React.FC<ConciergeDrawerProps> = ({
       <aside
         aria-label="AI Menu Host"
         aria-hidden={!isOpen}
+        inert={!isOpen || undefined}
         style={drawerInlineStyle}
         className={`fixed right-0 z-50 w-full sm:max-w-[420px] flex flex-col shadow-2xl transition-transform duration-300 ease-out overscroll-none bg-[#181613] text-[#F2ECE2] sm:border-l sm:border-[#2C2822] ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
@@ -607,13 +622,7 @@ export const ConciergeDrawer: React.FC<ConciergeDrawerProps> = ({
                     <div className="max-w-[85%] px-3.5 py-2.5 rounded-[18px] rounded-bl-[5px] bg-[#25221D] text-[#EFE9DF] border border-[#312D26]">
                       {msg.text ? (
                         <>
-                          <ChatMarkdown
-                            text={msg.text}
-                            menus={menus}
-                            gallery={gallery}
-                            services={site.services}
-                            onPeek={setPeekTarget}
-                          />
+                          <ChatMarkdown text={msg.text} menus={menus} onPeekMenu={setPeekMenu} />
                           {!msg.isStreaming && (
                             <span className="block text-[10px] opacity-45 text-right mt-0.5 select-none">
                               {formatTime(msg.timestamp)}
@@ -700,7 +709,7 @@ export const ConciergeDrawer: React.FC<ConciergeDrawerProps> = ({
                     }
                   }}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
+                    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                       e.preventDefault();
                       void sendQuery(inputText);
                     }
@@ -734,9 +743,8 @@ export const ConciergeDrawer: React.FC<ConciergeDrawerProps> = ({
       </aside>
 
       <ConciergePeekModal
-        target={peekTarget}
-        processSteps={site.process.privateChef}
-        onClose={() => setPeekTarget(null)}
+        menu={peekMenu}
+        onClose={() => setPeekMenu(null)}
         onQuickMessage={(text) => void sendQuery(text)}
       />
     </>

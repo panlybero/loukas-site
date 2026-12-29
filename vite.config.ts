@@ -4,6 +4,8 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
+const SPA_ROUTES = ['private-chef', 'catering', 'gallery', 'inquire'];
+
 function normalizeBasePath(raw?: string): string {
   if (!raw || raw === '/') return '/';
   const withLeading = raw.startsWith('/') ? raw : `/${raw}`;
@@ -11,16 +13,18 @@ function normalizeBasePath(raw?: string): string {
 }
 
 /**
- * Publishes content/*.json to dist/content/*.json (consumed by the live Menu Host bot)
- * and creates dist/404.html so direct SPA route visits work on GitHub Pages.
+ * Publishes content/*.json to dist/content/*.json (consumed by the live Menu Host bot),
+ * creates static route entrypoints (HTTP 200 on GitHub Pages for SEO & direct links),
+ * and copies dist/index.html -> dist/404.html as a fallback.
  */
-function publishContentAndSpaFallback(): Plugin {
+function publishContentAndSpaRoutes(basePath: string): Plugin {
   const contentDir = path.resolve(__dirname, 'content');
+  const devPrefix = `${basePath}content`;
 
   return {
-    name: 'publish-content-and-spa-fallback',
+    name: 'publish-content-and-spa-routes',
     configureServer(server) {
-      server.middlewares.use('/content', (req, res, next) => {
+      server.middlewares.use(devPrefix, (req, res, next) => {
         const cleanName = (req.url || '').replace(/^\/+/, '').split('?')[0];
         if (!cleanName.endsWith('.json')) return next();
         const filePath = path.join(contentDir, path.basename(cleanName));
@@ -42,17 +46,23 @@ function publishContentAndSpaFallback(): Plugin {
       }
 
       const indexHtml = path.join(distDir, 'index.html');
-      const fallbackHtml = path.join(distDir, '404.html');
-      if (fs.existsSync(indexHtml)) {
-        fs.copyFileSync(indexHtml, fallbackHtml);
+      if (!fs.existsSync(indexHtml)) return;
+
+      fs.copyFileSync(indexHtml, path.join(distDir, '404.html'));
+      for (const route of SPA_ROUTES) {
+        const routeDir = path.join(distDir, route);
+        fs.mkdirSync(routeDir, { recursive: true });
+        fs.copyFileSync(indexHtml, path.join(routeDir, 'index.html'));
       }
     },
   };
 }
 
+const basePath = normalizeBasePath(process.env.VITE_BASE_PATH);
+
 export default defineConfig({
-  base: normalizeBasePath(process.env.VITE_BASE_PATH),
-  plugins: [react(), tailwindcss(), publishContentAndSpaFallback()],
+  base: basePath,
+  plugins: [react(), tailwindcss(), publishContentAndSpaRoutes(basePath)],
   server: {
     host: '0.0.0.0',
     port: 5173,

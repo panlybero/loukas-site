@@ -66,6 +66,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           onClick={() => setMobileOpen((v) => !v)}
           className="md:hidden p-2 text-[#F2ECE2] cursor-pointer"
           aria-label="Toggle navigation menu"
+          aria-expanded={mobileOpen}
         >
           {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
@@ -85,6 +86,16 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
               {item.label}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => {
+              setMobileOpen(false);
+              onOpenConcierge();
+            }}
+            className="inline-block mt-1 py-1.5 text-xs uppercase tracking-[0.22em] text-[#D2AE8A] border-b border-[#D2AE8A]/50 cursor-pointer"
+          >
+            Menu Host
+          </button>
         </div>
       )}
     </header>

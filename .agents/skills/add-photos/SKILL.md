@@ -16,9 +16,9 @@ Never copy raw JPG/PNG/HEIC photos directly into `public/images/`—always proce
    - `menu-dishes` — individual dish plates used inside `content/menus.json`.
    - `dishes` — signature standalone dishes used in `content/gallery.json` or sharing platters.
    - `editorial` — wide hero/banner shots used in `content/site.json` (`heroImages`) or menu `heroImage`.
-3. **Process each photo:**
+3. **Process each photo** (run `node` directly so flags work cleanly on Windows PowerShell 5.1 as well as macOS/Linux):
    ```bash
-   npm run images:process -- --input "<path-to-photo>" --category <dishes|editorial|menu-dishes> --slug <kebab-case-name>
+   node scripts/process-images.mjs --input "<path-to-photo>" --category <dishes|editorial|menu-dishes> --slug <kebab-case-name>
    ```
    The script prints the exact JSON path to use (e.g., `"/images/menu-dishes/lobster-pasta.webp"`).
 4. **Wire the photo into JSON:**
