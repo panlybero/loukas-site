@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "brand": {
+    "name": "TRAPEZA",
+    "monogram": "T",
+    "tagline": "Private Dining & Bespoke Catering",
+    "subline": "Modern Mediterranean culinary house for private residences, villas, yachts, and curated gatherings.",
+    "region": "Athens · Athenian Riviera · Greek Islands",
+    "pedigreeLine": "Le Cordon Bleu–trained culinary leadership shaped in London and Athenian Riviera fine-dining kitchens.",
+    "email": "loukasplates@gmail.com",
+    "phone": "+30 694 912 5698",
+    "phoneRaw": "306949125698",
+    "instagramHandle": "@lymperopoulosloukas",
+    "instagramUrl": "https://www.instagram.com/lymperopoulosloukas/",
+    "seoTitle": "TRAPEZA — Private Chef & Bespoke Catering",
+    "seoDescription": "Bespoke private dining, villa & yacht chef service, and refined Mediterranean catering across Athens, the Athenian Riviera, and the Greek islands."
+  },
+  "heroImages": {
+    "privateChef": "/images/editorial/hero-tortelloni-nocturne.webp",
+    "catering": "/images/editorial/hero-canapes-reception.webp"
+  },
+  "home": {
+    "headline": "Two ways to gather.",
+    "headlineAccent": "One kitchen.",
+    "privateChefCard": {
+      "badge": "2 – 20 Guests",
+      "title": "Private Chef",
+      "description": "Multi-course dinners plated in your villa, home, or yacht.",
+      "imageAlt": "Private chef candlelit seafood tasting plate"
+    },
+    "cateringCard": {
+      "badge": "15 – 80+ Guests",
+      "title": "Catering",
+      "description": "Canapés, tasting slates, and artisan sharing boards.",
+      "imageAlt": "Bespoke catering reception canapés on evening villa terrace"
+    },
+    "combinePromptLead": "Combining both?",
+    "combinePromptCta": "Ask Menu Host",
+    "combineConciergePrompt": "Help us decide between Private Chef Dining, Bespoke Catering, or combining both for our event."
+  },
+  "philosophy": {
+    "eyebrow": "Culinary Philosophy",
+    "lead": "Great cooking is not about excess complexity; it is about clarity."
+  },
+  "privateChefPage": {
+    "eyebrow": "Private Chef · 2 – 20 Guests",
+    "headline": "Plated course by course,",
+    "headlineAccent": "at your table.",
+    "ctaLabel": "Plan a Dinner",
+    "conciergePrompt": "We are interested in Private Chef Dining for a seated multi-course dinner. Help us pick and tailor a tasting menu.",
+    "menuEyebrow": "Private Chef Tasting Menus",
+    "menuCtaPrefix": "Tailor",
+    "crossLinkLead": "Hosting a reception or larger event?",
+    "crossLinkCta": "Catering"
+  },
+  "cateringPage": {
+    "eyebrow": "Catering · 15 – 80+ Guests",
+    "headline": "Architectural bites,",
+    "headlineAccent": "effortless hosting.",
+    "ctaLabel": "Plan a Reception",
+    "conciergePrompt": "We are planning a Bespoke Catering reception and would like help selecting canapés, slates, and boards.",
+    "menuEyebrow": "Catering Repertoire",
+    "menuCtaPrefix": "Customize",
+    "crossLinkLead": "Planning a seated dinner instead?",
+    "crossLinkCta": "Private Chef"
+  },
+  "galleryPage": {
+    "eyebrow": "Archive",
+    "headline": "Plates & Moments"
+  },
+  "inquirePage": {
+    "eyebrow": "Reservations",
+    "headline": "Request a Proposal",
+    "occasionTypes": [
+      "Intimate Multi-Course Dinner",
+      "Villa or Yacht Dining Experience",
+      "Canapé & Cocktail Reception",
+      "Anniversary / Private Celebration",
+      "Multi-Day Private Residency"
+    ]
+  },
+  "process": {
+    "privateChef": [
+      { "number": "01", "title": "Menu Consultation" },
+      { "number": "02", "title": "Ingredient Sourcing" },
+      { "number": "03", "title": "Complete Preparation" },
+      { "number": "04", "title": "In-Home Execution & Plating" },
+      { "number": "05", "title": "Immaculate Kitchen Clean-Up" }
+    ],
+    "catering": [
+      { "number": "01", "title": "Format & Selection" },
+      { "number": "02", "title": "Seasonal Preparation" },
+      { "number": "03", "title": "Delivery & Styling" },
+      { "number": "04", "title": "Effortless Pack-Down" }
+    ]
+  },
+  "occasions": [
+    {
+      "id": "intimate-dinners",
+      "serviceTrack": "private-chef",
+      "title": "Intimate Multi-Course Dinners",
+      "guestRange": "2 – 14 Guests"
+    },
+    {
+      "id": "celebrations",
+      "serviceTrack": "private-chef",
+      "title": "Special Celebrations & Anniversaries",
+      "guestRange": "6 – 20 Guests"
+    },
+    {
+      "id": "villa-yacht",
+      "serviceTrack": "private-chef",
+      "title": "Villa & Yacht Residencies",
+      "guestRange": "4 – 20 Guests"
+    },
+    {
+      "id": "receptions",
+      "serviceTrack": "catering",
+      "title": "Canapé & Cocktail Receptions",
+      "guestRange": "15 – 80+ Guests"
+    },
+    {
+      "id": "villa-welcomes",
+      "serviceTrack": "catering",
+      "title": "Villa Welcomes & Poolside Spreads",
+      "guestRange": "15 – 60 Guests"
+    },
+    {
+      "id": "gallery-brand",
+      "serviceTrack": "catering",
+      "title": "Private Events & Sunset Aperitifs",
+      "guestRange": "20 – 80+ Guests"
+    }
+  ],
+  "conciergePrompts": [
+    "Customize Argonauts' Feast for 10 guests (2 gluten-free, 1 no shellfish)",
+    "Plan a sunset villa cocktail reception for 35 guests in Vouliagmeni",
+    "Build a mixed meat & vegetarian 4-course anniversary dinner",
+    "What's included when booking a private chef for a weekend yacht charter?"
+  ]
+}

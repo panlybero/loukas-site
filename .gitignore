@@ -1,0 +1,12 @@
+node_modules
+dist
+.env
+.env.local
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+
+# Local private agent configuration (synced from private repo, never committed publicly)
+.agents/
+AGENTS.md
+WINDOWS_SETUP.md

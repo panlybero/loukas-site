@@ -1,0 +1,130 @@
+name: Content PR Auto-Merge & Deploy
+
+on:
+  workflow_run:
+    workflows: ["Validate & Build"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  merge-if-content-only:
+    name: Auto-merge trusted content-only PR
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    outputs:
+      merged: ${{ steps.merge.outputs.merged }}
+    steps:
+      - name: Verify trust boundary, inspect files, and merge if content-only
+        id: merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          ALLOWED_ACTORS: ${{ vars.CONTENT_AUTOMERGE_ACTORS }}
+        run: |
+          set -euo pipefail
+
+          PR_JSON=$(gh api "repos/${REPO}/commits/${HEAD_SHA}/pulls" \
+            --jq "[.[] | select(.state == \"open\" and .base.ref == \"main\" and .draft == false and .head.sha == \"${HEAD_SHA}\")] | .[0] // empty")
+
+          if [ -z "$PR_JSON" ]; then
+            echo "No matching open non-draft PR targeting main at ${HEAD_SHA}."
+            echo "merged=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          PR_NUMBER=$(echo "$PR_JSON" | jq -r '.number')
+          HEAD_REPO=$(echo "$PR_JSON" | jq -r '.head.repo.full_name // ""')
+          BASE_REPO=$(echo "$PR_JSON" | jq -r '.base.repo.full_name // ""')
+          AUTHOR=$(echo "$PR_JSON" | jq -r '.user.login // ""')
+          ASSOC=$(echo "$PR_JSON" | jq -r '.author_association // ""')
+
+          # Security boundary 1: NEVER auto-merge PRs from forks
+          if [ "$HEAD_REPO" != "$BASE_REPO" ]; then
+            echo "Refusing auto-merge for fork PR #${PR_NUMBER} (${HEAD_REPO})."
+            echo "merged=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Security boundary 2: Require repo OWNER/COLLABORATOR (and optional explicit allowlist)
+          case "$ASSOC" in
+            OWNER|COLLABORATOR|MEMBER) ;;
+            *)
+              echo "Refusing auto-merge for PR #${PR_NUMBER} by ${AUTHOR} (${ASSOC})."
+              echo "merged=false" >> "$GITHUB_OUTPUT"
+              exit 0
+              ;;
+          esac
+
+          if [ -n "$ALLOWED_ACTORS" ]; then
+            ALLOWED="false"
+            IFS=',' read -ra ACTORS <<< "$ALLOWED_ACTORS"
+            for a in "${ACTORS[@]}"; do
+              trimmed="$(echo "$a" | xargs)"
+              if [ "$AUTHOR" = "$trimmed" ]; then
+                ALLOWED="true"
+                break
+              fi
+            done
+            if [ "$ALLOWED" != "true" ]; then
+              echo "Author ${AUTHOR} not in CONTENT_AUTOMERGE_ACTORS allowlist."
+              echo "merged=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+
+          FILES=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}/files" --paginate --jq '.[].filename')
+          if [ -z "$FILES" ]; then
+            echo "merged=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Security boundary 3: Strict path + extension allowlist (blocks SVG/HTML/JS and path traversal)
+          CONTENT_ONLY="true"
+          NON_CONTENT=""
+          while IFS= read -r f; do
+            if [[ "$f" == *".."* ]]; then
+              CONTENT_ONLY="false"
+              NON_CONTENT="${NON_CONTENT}\n- \`${f}\`"
+            elif [[ "$f" =~ ^content/(site|menus|gallery|bot)\.json$ ]]; then
+              :
+            elif [[ "$f" =~ ^public/images/(thumbs/)?(dishes|editorial|menu-dishes)/[a-z0-9-]+\.webp$ ]]; then
+              :
+            else
+              CONTENT_ONLY="false"
+              NON_CONTENT="${NON_CONTENT}\n- \`${f}\`"
+            fi
+          done <<< "$FILES"
+
+          if [ "$CONTENT_ONLY" = "true" ]; then
+            gh pr comment "$PR_NUMBER" --repo "$REPO" --body "✅ **Content-only update validated** (\`content/*.json\` & optimized WebP images only). Auto-merging commit \`${HEAD_SHA:0:7}\` and publishing live now!"
+            # Pin merge strictly to the validated HEAD_SHA to prevent TOCTOU race
+            gh pr merge "$PR_NUMBER" --repo "$REPO" --squash --delete-branch --match-head-commit "$HEAD_SHA"
+            echo "merged=true" >> "$GITHUB_OUTPUT"
+          else
+            EXISTING=$(gh api "repos/${REPO}/issues/${PR_NUMBER}/comments" --jq '[.[] | select(.body | contains("touches website code/layout files"))] | length')
+            if [ "$EXISTING" = "0" ]; then
+              gh pr comment "$PR_NUMBER" --repo "$REPO" --body "$(printf '👋 This update touches website code/layout files, so it will wait for @panlybero to review before going live:%b' "$NON_CONTENT")"
+            fi
+            echo "merged=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    needs: merge-if-content-only
+    if: needs.merge-if-content-only.outputs.merged == 'true'
+    uses: ./.github/workflows/deploy-pages.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

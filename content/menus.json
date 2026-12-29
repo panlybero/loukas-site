@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 2,
+  "description": "Single source of truth for all menus, dishes, dietary tags, swap options, and plate images. Editing this file updates both the website and the live Menu Host AI automatically.",
+  "menus": [
+    {
+      "id": "argonauts-feast",
+      "serviceTrack": "private-chef",
+      "visible": true,
+      "name": "Argonauts' Feast",
+      "subtitle": "Celebrating the treasures of the sea with refined, modern Mediterranean flavors.",
+      "category": "Seafood",
+      "idealFor": "Coastal villas, yacht dinners & celebratory evenings (4–24 guests)",
+      "courseCountLabel": "4 Courses",
+      "heroImage": "/images/editorial/hero-tortelloni-nocturne.webp",
+      "courses": [
+        {
+          "id": "af-pretzel-tarama",
+          "course": "Amuse-Bouche",
+          "name": "Miniature Pretzel Bite",
+          "description": "Served with a light and savory traditional tarama spread.",
+          "image": "/images/menu-dishes/pretzel-tarama.webp",
+          "dietary": ["Pescatarian"],
+          "swapIdeas": [
+            "Gluten-free buckwheat blini",
+            "Smoked eggplant tarama alternative"
+          ]
+        },
+        {
+          "id": "af-salmon-tartare",
+          "course": "Starter",
+          "name": "Salmon Tartare",
+          "description": "Delicate, hand-chopped salmon tartare contrasted with savory, crispy duck skin and accompanied by a duck spring roll.",
+          "image": "/images/editorial/feature-tartare-editorial.webp",
+          "dietary": ["Contains Duck"],
+          "swapIdeas": [
+            "100% pescatarian crispy sea bass skin & prawn spring roll",
+            "Sea bream crudo with citrus oil"
+          ]
+        },
+        {
+          "id": "af-shrimp-eel-caesar",
+          "course": "Salad",
+          "name": "Jumbo Shrimp & Smoked Eel Caesar Salad",
+          "description": "A luxurious take on a classic, featuring succulent jumbo shrimp and rich smoked eel with crisp greens and a creamy Caesar dressing.",
+          "image": "/images/menu-dishes/shrimp-eel-caesar.webp",
+          "dietary": ["Shellfish", "Dairy"],
+          "swapIdeas": [
+            "Swap jumbo shrimp for line-caught sea bass for shellfish allergies",
+            "Light lemon-anchovy vinaigrette"
+          ]
+        },
+        {
+          "id": "af-sea-bass-orzo",
+          "course": "Main Course",
+          "name": "Pan-Seared Sea Bass",
+          "description": "Served atop a bed of creamy orzo infused with the delicate, aromatic flavor of wild fennel.",
+          "image": "/images/menu-dishes/sea-bass-orzo.webp",
+          "dietary": ["Pescatarian"],
+          "swapIdeas": [
+            "Gluten-free saffron carnaroli risotto base",
+            "Charred seasonal greens & lemon emulsion"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dionysus-table",
+      "serviceTrack": "private-chef",
+      "visible": true,
+      "name": "Dionysus' Table",
+      "subtitle": "Deep, slow-braised comfort balanced by bright aromatic finishes and crisp hearth textures.",
+      "category": "Land & Hearth",
+      "idealFor": "Intimate formal dinners, autumn–spring residences & wine-paired evenings (4–20 guests)",
+      "courseCountLabel": "4 Courses",
+      "heroImage": "/images/menu-dishes/oxtail-saffron-risotto.webp",
+      "courses": [
+        {
+          "id": "dt-pretzel-baba",
+          "course": "Amuse-Bouche",
+          "name": "Miniature Pretzel Bite",
+          "description": "Paired with a smoky, traditional house-roasted baba ganoush.",
+          "image": "/images/menu-dishes/pretzel-baba-ganoush.webp",
+          "dietary": ["Vegetarian"],
+          "swapIdeas": [
+            "Gluten-free seeded crisp",
+            "Charred red pepper & walnut dip"
+          ]
+        },
+        {
+          "id": "dt-cauliflower-carpaccio",
+          "course": "Starter",
+          "name": "Cauliflower Carpaccio",
+          "description": "Thinly sliced cauliflower, elegantly dressed with aged Parmesan and a drizzle of aromatic truffle oil.",
+          "image": "/images/menu-dishes/cauliflower-carpaccio.webp",
+          "dietary": ["Vegetarian", "Gluten-Free"],
+          "swapIdeas": [
+            "Vegan aged cashew crumble",
+            "Add shaved seasonal black truffle"
+          ]
+        },
+        {
+          "id": "dt-baby-gem",
+          "course": "Salad",
+          "name": "Grilled Baby Gem Lettuce",
+          "description": "Lightly charred lettuce hearts, complemented by a rich Parmesan dressing and crispy Italian pancetta.",
+          "image": "/images/menu-dishes/grilled-baby-gem.webp",
+          "dietary": ["Contains Pork", "Dairy"],
+          "swapIdeas": [
+            "Omit pancetta or swap for crispy shallots for pork-free / vegetarian guests"
+          ]
+        },
+        {
+          "id": "dt-oxtail-risotto",
+          "course": "Main Course",
+          "name": "Braised Oxtail & Saffron Risotto",
+          "description": "Slow-braised, fall-off-the-bone oxtail served with a vibrant and creamy saffron risotto, finished with a bright, traditional gremolata.",
+          "image": "/images/menu-dishes/oxtail-saffron-risotto.webp",
+          "dietary": ["Gluten-Free"],
+          "swapIdeas": [
+            "Slow-braised lamb shoulder or beef short rib",
+            "Wild mushroom ragout for vegetarian guests"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "demeters-garden",
+      "serviceTrack": "private-chef",
+      "visible": true,
+      "name": "Demeter's Garden",
+      "subtitle": "A celebration of vibrant, fresh Mediterranean produce and thoughtful plant-forward cooking.",
+      "category": "Plant-Forward",
+      "idealFor": "Vegetarian feasts, sunlit luncheons & wellness retreats (4–30 guests)",
+      "courseCountLabel": "4 Courses",
+      "heroImage": "/images/editorial/hero-scallop-sunlit.webp",
+      "courses": [
+        {
+          "id": "dg-pretzel-hummus",
+          "course": "Amuse-Bouche",
+          "name": "Miniature Pretzel Bite",
+          "description": "Served with a smooth, velvety house-made hummus.",
+          "image": "/images/menu-dishes/pretzel-hummus.webp",
+          "dietary": ["Vegan"],
+          "swapIdeas": [
+            "Seeded gluten-free flatbread",
+            "Whipped fava Santorini"
+          ]
+        },
+        {
+          "id": "dg-ratatouille-tarte",
+          "course": "Starter",
+          "name": "Miniature Ratatouille Tarte",
+          "description": "A delicate tartlet filled with a classic, slow-cooked vegetable ratatouille.",
+          "image": "/images/menu-dishes/ratatouille-tarte.webp",
+          "dietary": ["Vegetarian"],
+          "swapIdeas": [
+            "Vegan olive-oil pastry shell",
+            "Gluten-free chickpea tart crust"
+          ]
+        },
+        {
+          "id": "dg-mixed-green-salad",
+          "course": "Salad",
+          "name": "Mixed Green Salad",
+          "description": "A fresh medley of seasonal greens and toasted nuts, tossed in a bright and tangy Mirin vinaigrette.",
+          "image": "/images/menu-dishes/mixed-green-salad.webp",
+          "dietary": ["Vegan", "Gluten-Free", "Contains Nuts"],
+          "swapIdeas": [
+            "Toasted pumpkin & sunflower seeds for nut-free tables"
+          ]
+        },
+        {
+          "id": "dg-cauliflower-steak",
+          "course": "Main Course",
+          "name": "Roasted Cauliflower Steak",
+          "description": "A hearty cauliflower steak, roasted to perfection and served with tender, herb-infused baby potatoes.",
+          "image": "/images/menu-dishes/cauliflower-steak.webp",
+          "dietary": ["Vegan", "Gluten-Free"],
+          "swapIdeas": [
+            "Add truffle-parmesan emulsion or charred romesco sauce",
+            "Pair with grilled seasonal asparagus"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "canapes-cocktails",
+      "serviceTrack": "catering",
+      "visible": true,
+      "name": "Canapés & Cocktail Bites",
+      "subtitle": "Refined passed bites and architectural tasting slates designed for effortless receptions.",
+      "category": "Receptions",
+      "idealFor": "Sunset cocktails, villa welcomes, gallery openings & yacht charters (12–80+ guests)",
+      "courseCountLabel": "5 Signature Selections",
+      "heroImage": "/images/editorial/hero-canapes-reception.webp",
+      "courses": [
+        {
+          "id": "cc-duck-spring-rolls",
+          "course": "Passed Bite 01",
+          "name": "Savory Duck Spring Rolls",
+          "description": "Crisp hand-rolled duck confit spring rolls paired with sweet and spicy chili sauce.",
+          "image": "/images/menu-dishes/duck-spring-rolls.webp",
+          "dietary": ["Contains Duck"],
+          "swapIdeas": ["Crispy wild mushroom & herb spring rolls"]
+        },
+        {
+          "id": "cc-seasonal-tarts",
+          "course": "Passed Bite 02",
+          "name": "Miniature Seasonal Tarts",
+          "description": "Delicate savory tartlets rotating with peak market fillings and fresh herbs.",
+          "image": "/images/editorial/hero-canapes-reception.webp",
+          "dietary": ["Vegetarian Options"],
+          "swapIdeas": [
+            "Caramelized onion & goat cheese",
+            "Smoked salmon & dill mousse"
+          ]
+        },
+        {
+          "id": "cc-artisanal-quiches",
+          "course": "Passed Bite 03",
+          "name": "Classic Artisanal Quiches",
+          "description": "Individual warm quiches featuring Onion & Thyme or slow-cooked Ratatouille fillings.",
+          "image": "/images/menu-dishes/artisanal-quiches.webp",
+          "dietary": ["Vegetarian"],
+          "swapIdeas": ["Spinach, leek & aged graviera"]
+        },
+        {
+          "id": "cc-mini-burgers",
+          "course": "Passed Bite 04",
+          "name": "Gourmet Mini Burgers",
+          "description": "Brioche sliders with your choice of slow-cooked Duck, Pork, or dry-aged Beef patties.",
+          "image": "/images/menu-dishes/mini-burgers.webp",
+          "dietary": ["Customizable Protein"],
+          "swapIdeas": ["Portobello & caramelized shallot slider"]
+        },
+        {
+          "id": "cc-caprese-skewers",
+          "course": "Passed Bite 05",
+          "name": "Caprese Skewers",
+          "description": "Sweet cherry tomatoes, fresh mozzarella, and bright house-made basil dressing.",
+          "image": "/images/menu-dishes/caprese-skewers.webp",
+          "dietary": ["Vegetarian", "Gluten-Free"],
+          "swapIdeas": ["Watermelon, aged feta & mint skewers in peak summer"]
+        }
+      ]
+    },
+    {
+      "id": "tasting-slates-boards",
+      "serviceTrack": "catering",
+      "visible": true,
+      "name": "Tasting Slates & Artisan Boards",
+      "subtitle": "Composed grazing slates, chilled shooters, and naturally fermented focaccia trays styled for effortless sharing.",
+      "category": "Sharing & Slates",
+      "idealFor": "Villa welcomes, yacht afternoons, gallery openings & celebration buffets (15–80+ guests)",
+      "courseCountLabel": "5 Signature Platters",
+      "heroImage": "/images/editorial/hero-focaccia-linen.webp",
+      "courses": [
+        {
+          "id": "tsb-reception-slate",
+          "course": "Slate 01",
+          "name": "Reception Tasting Slate",
+          "description": "Chilled gazpacho shooters, golden croquettes, seasonal crudo tasting spoons, mousse tartlets, and beef tartare.",
+          "image": "/images/editorial/hero-canapes-reception.webp",
+          "dietary": ["Customizable Mix"],
+          "swapIdeas": [
+            "All-seafood & vegetarian terrace slate",
+            "Add Oscietra caviar garnish"
+          ]
+        },
+        {
+          "id": "tsb-mushroom-focaccia",
+          "course": "Board 02",
+          "name": "Artisanal Mushroom & Rosemary Focaccia",
+          "description": "Naturally fermented olive-oil focaccia trays baked crisp with roasted mushrooms, sea salt, and fresh rosemary.",
+          "image": "/images/editorial/hero-focaccia-linen.webp",
+          "dietary": ["Vegan"],
+          "swapIdeas": [
+            "Kalamata olive & cherry tomato confit",
+            "Caramelized onion & thyme"
+          ]
+        },
+        {
+          "id": "tsb-short-rib-focaccia",
+          "course": "Board 03",
+          "name": "Glazed Short-Rib Focaccia Bites",
+          "description": "Tender slow-braised short rib glazed in savory reduction with crisp citrus slaw on rosemary focaccia.",
+          "image": "/images/dishes/glazed-braised-focaccia.webp",
+          "dietary": ["Beef"],
+          "swapIdeas": [
+            "Slow-roasted lamb shoulder",
+            "Braised wild mushroom & herb"
+          ]
+        },
+        {
+          "id": "tsb-garlic-octopus",
+          "course": "Hot Platter 04",
+          "name": "Escargot-Style Garlic Butter Octopus",
+          "description": "Tender Aegean octopus bathed in fragrant garlic herb butter and finished with freshly picked parsley.",
+          "image": "/images/dishes/garlic-butter-octopus.webp",
+          "dietary": ["Pescatarian", "Gluten-Free"],
+          "swapIdeas": ["Olive oil, lemon & wild oregano vinaigrette for dairy-free tables"]
+        },
+        {
+          "id": "tsb-hearth-sea-board",
+          "course": "Centerpiece 05",
+          "name": "Hearth & Sea Sharing Board",
+          "description": "Glazed slow-roasted ribs, crisp-skin coastal fish, braised Swiss chard, grilled sourdough, and smoked purée.",
+          "image": "/images/dishes/coastal-platter.webp",
+          "dietary": ["Mixed Sharing"],
+          "swapIdeas": [
+            "All-coastal seafood board",
+            "Roasted Mediterranean vegetable centerpiece"
+          ]
+        }
+      ]
+    }
+  ]
+}
