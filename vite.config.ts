@@ -25,7 +25,12 @@ function publishContentAndSpaRoutes(basePath: string): Plugin {
     name: 'publish-content-and-spa-routes',
     configureServer(server) {
       server.middlewares.use(devPrefix, (req, res, next) => {
-        const cleanName = (req.url || '').replace(/^\/+/, '').split('?')[0];
+        const rawUrl = req.url || '';
+        const query = rawUrl.split('?')[1] || '';
+        if (/(^|&)import(=|&|$)/.test(query) || req.headers['sec-fetch-dest'] === 'script') {
+          return next();
+        }
+        const cleanName = rawUrl.replace(/^\/+/, '').split('?')[0];
         if (!cleanName.endsWith('.json')) return next();
         const filePath = path.join(contentDir, path.basename(cleanName));
         if (!fs.existsSync(filePath)) return next();
