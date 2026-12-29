@@ -48,9 +48,7 @@ export const sampleMenuSchema = z.object({
   category: z.string().min(1),
   idealFor: z.string().min(1),
   courseCountLabel: z.string().min(1),
-  indicativeRange: z.string().min(1),
   heroImage: safeImagePathSchema,
-  sourceNote: z.string().optional(),
   courses: z.array(courseItemSchema).min(1),
 });
 export type SampleMenu = z.infer<typeof sampleMenuSchema>;
@@ -68,7 +66,6 @@ export const galleryPhotoSchema = z.object({
   title: z.string().min(1),
   subtitle: z.string().min(1),
   category: z.string().min(1),
-  aspect: z.enum(['wide', 'square', 'tall']).optional(),
 });
 export type GalleryPhoto = z.infer<typeof galleryPhotoSchema>;
 
@@ -79,21 +76,9 @@ export const galleryCatalogSchema = z.object({
 });
 export type GalleryCatalog = z.infer<typeof galleryCatalogSchema>;
 
-export const servicePillarSchema = z.object({
-  id: z.string().min(1),
-  index: z.string().min(1),
-  title: z.string().min(1),
-  summary: z.string().min(1),
-  details: z.array(z.string().min(1)).min(1),
-  image: safeImagePathSchema,
-  imageCaption: z.string().min(1),
-});
-export type ServicePillar = z.infer<typeof servicePillarSchema>;
-
 export const processStepSchema = z.object({
   number: z.string().min(1),
   title: z.string().min(1),
-  description: z.string().min(1),
 });
 export type ProcessStep = z.infer<typeof processStepSchema>;
 
@@ -102,8 +87,6 @@ export const occasionFormatSchema = z.object({
   serviceTrack: serviceTrackSchema,
   title: z.string().min(1),
   guestRange: z.string().min(1),
-  description: z.string().min(1),
-  recommendedMenuId: z.string().min(1),
 });
 export type OccasionFormat = z.infer<typeof occasionFormatSchema>;
 
@@ -127,9 +110,6 @@ export const siteConfigSchema = z.object({
   heroImages: z.object({
     privateChef: safeImagePathSchema,
     catering: safeImagePathSchema,
-    sunlit: safeImagePathSchema,
-    editorialFeature: safeImagePathSchema,
-    focaccia: safeImagePathSchema,
   }),
   home: z.object({
     headline: z.string().min(1),
@@ -152,9 +132,7 @@ export const siteConfigSchema = z.object({
   }),
   philosophy: z.object({
     eyebrow: z.string().min(1),
-    headline: z.string().min(1),
     lead: z.string().min(1),
-    body: z.string().min(1),
   }),
   privateChefPage: z.object({
     eyebrow: z.string().min(1),
@@ -187,7 +165,6 @@ export const siteConfigSchema = z.object({
     headline: z.string().min(1),
     occasionTypes: z.array(z.string().min(1)).min(1),
   }),
-  services: z.array(servicePillarSchema).min(1),
   process: z.object({
     privateChef: z.array(processStepSchema).min(1),
     catering: z.array(processStepSchema).min(1),

@@ -11,7 +11,6 @@
       "category": "Seafood",
       "idealFor": "Coastal villas, yacht dinners & celebratory evenings (4–24 guests)",
       "courseCountLabel": "4 Courses",
-      "indicativeRange": "Indicative tier: Tasting Seafood Menu · Custom quote by season & guest count",
       "heroImage": "/images/editorial/hero-tortelloni-nocturne.webp",
       "courses": [
         {
@@ -73,9 +72,7 @@
       "category": "Land & Hearth",
       "idealFor": "Intimate formal dinners, autumn–spring residences & wine-paired evenings (4–20 guests)",
       "courseCountLabel": "4 Courses",
-      "indicativeRange": "Indicative tier: Tasting Land & Hearth Menu · Custom quote by season & guest count",
       "heroImage": "/images/menu-dishes/oxtail-saffron-risotto.webp",
-      "sourceNote": "Curated from the original Braised Oxtail & Saffron Risotto tasting sequence.",
       "courses": [
         {
           "id": "dt-pretzel-baba",
@@ -135,7 +132,6 @@
       "category": "Plant-Forward",
       "idealFor": "Vegetarian feasts, sunlit luncheons & wellness retreats (4–30 guests)",
       "courseCountLabel": "4 Courses",
-      "indicativeRange": "Indicative tier: Botanical Tasting Menu · Easily adapted to 100% vegan",
       "heroImage": "/images/editorial/hero-scallop-sunlit.webp",
       "courses": [
         {
@@ -196,7 +192,6 @@
       "category": "Receptions",
       "idealFor": "Sunset cocktails, villa welcomes, gallery openings & yacht charters (12–80+ guests)",
       "courseCountLabel": "5 Signature Selections",
-      "indicativeRange": "Indicative tier: Cocktail & Reception Catering · Mix & match or add as pre-dinner reception",
       "heroImage": "/images/editorial/hero-canapes-reception.webp",
       "courses": [
         {
@@ -258,7 +253,6 @@
       "category": "Sharing & Slates",
       "idealFor": "Villa welcomes, yacht afternoons, gallery openings & celebration buffets (15–80+ guests)",
       "courseCountLabel": "5 Signature Platters",
-      "indicativeRange": "Indicative tier: Styled Catering Spreads · Combine freely with passed canapés",
       "heroImage": "/images/editorial/hero-focaccia-linen.webp",
       "courses": [
         {

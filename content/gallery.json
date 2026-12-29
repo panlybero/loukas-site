@@ -13,96 +13,84 @@
       "src": "/images/editorial/hero-scallop-sunlit.webp",
       "title": "Pan-Seared Scallop & Charred Corn",
       "subtitle": "Saffron-corn velouté, shimeji mushrooms, edamame, crispy buckwheat & red-veined sorrel.",
-      "category": "Tasting Plates",
-      "aspect": "wide"
+      "category": "Tasting Plates"
     },
     {
       "id": "g-tortelloni-editorial",
       "src": "/images/editorial/hero-tortelloni-nocturne.webp",
       "title": "Seafood Tortelloni in Savory Broth",
       "subtitle": "Hand-folded pasta with fresh langoustine, poached prawns, and herb-infused olive oil.",
-      "category": "Seafood",
-      "aspect": "wide"
+      "category": "Seafood"
     },
     {
       "id": "g-canapes-editorial",
       "src": "/images/editorial/hero-canapes-reception.webp",
       "title": "Reception Tasting Slate",
       "subtitle": "Chilled gazpacho shooters, crisp croquettes, crudo spoons, and beef tartare with caviar.",
-      "category": "Canapés & Catering",
-      "aspect": "wide"
+      "category": "Canapés & Catering"
     },
     {
       "id": "g-tartare-editorial",
       "src": "/images/editorial/feature-tartare-editorial.webp",
       "title": "Layered Crudo & Ikura Tartare",
       "subtitle": "Precision-molded seafood & beef tartare crowned with salmon roe on fluted porcelain.",
-      "category": "Tasting Plates",
-      "aspect": "square"
+      "category": "Tasting Plates"
     },
     {
       "id": "g-botanical-veil",
       "src": "/images/dishes/botanical-veil-starter.webp",
       "title": "Translucent Botanical Roll",
       "subtitle": "Delicate dashi veil, herb snow, chive baton, and cold-pressed green herb oil.",
-      "category": "Tasting Plates",
-      "aspect": "square"
+      "category": "Tasting Plates"
     },
     {
       "id": "g-shell-scallop",
       "src": "/images/dishes/shell-seared-scallop.webp",
       "title": "Caramelized Scallop in the Shell",
       "subtitle": "Golden-seared diver scallop glazed in roasted shellfish reduction.",
-      "category": "Seafood",
-      "aspect": "square"
+      "category": "Seafood"
     },
     {
       "id": "g-ballotine",
       "src": "/images/dishes/poultry-ballotine.webp",
       "title": "Herb-Stuffed Ballotine & Coastal Greens",
       "subtitle": "Poached & golden-roasted roulade with glossy pan jus and tender sea greens.",
-      "category": "Hearth & Artisan",
-      "aspect": "square"
+      "category": "Hearth & Artisan"
     },
     {
       "id": "g-duck-carrots",
       "src": "/images/dishes/roasted-duck-carrots.webp",
       "title": "Roast Loin, Heirloom Carrots & Wild Mushrooms",
       "subtitle": "Spiced carrot purée, crispy shallots, wild rocket, and natural jus.",
-      "category": "Hearth & Artisan",
-      "aspect": "wide"
+      "category": "Hearth & Artisan"
     },
     {
       "id": "g-focaccia",
       "src": "/images/editorial/hero-focaccia-linen.webp",
       "title": "Artisanal Mushroom & Rosemary Focaccia",
       "subtitle": "Naturally fermented catering trays baked crisp with olive oil and roasted mushrooms.",
-      "category": "Canapés & Catering",
-      "aspect": "wide"
+      "category": "Canapés & Catering"
     },
     {
       "id": "g-octopus",
       "src": "/images/dishes/garlic-butter-octopus.webp",
       "title": "Escargot-Style Garlic Butter Octopus",
       "subtitle": "Tender Aegean octopus bathed in fragrant garlic herb butter and fresh parsley.",
-      "category": "Seafood",
-      "aspect": "square"
+      "category": "Seafood"
     },
     {
       "id": "g-coastal-platter",
       "src": "/images/dishes/coastal-platter.webp",
       "title": "Hearth & Sea Sharing Board",
       "subtitle": "Glazed slow-roasted ribs, crisp-skin fish, braised Swiss chard, sourdough & smoked purée.",
-      "category": "Hearth & Artisan",
-      "aspect": "wide"
+      "category": "Hearth & Artisan"
     },
     {
       "id": "g-braised-focaccia",
       "src": "/images/dishes/glazed-braised-focaccia.webp",
       "title": "Glazed Short-Rib Focaccia Bite",
       "subtitle": "Sticky braised beef, bright citrus slaw, and rosemary sea-salt focaccia.",
-      "category": "Canapés & Catering",
-      "aspect": "square"
+      "category": "Canapés & Catering"
     }
   ]
 }

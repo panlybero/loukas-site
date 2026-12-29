@@ -117,8 +117,8 @@ if (botRes && !botRes.success) {
   }
 }
 
-const menuIds = new Set<string>();
 if (menusRes?.success) {
+  const menuIds = new Set<string>();
   const visibleByTrack = { 'private-chef': 0, catering: 0 };
 
   for (const menu of menusRes.data.menus) {
@@ -154,23 +154,6 @@ if (siteRes?.success) {
   const site = siteRes.data;
   checkImageAsset(site.heroImages.privateChef, 'site.json heroImages.privateChef');
   checkImageAsset(site.heroImages.catering, 'site.json heroImages.catering');
-  checkImageAsset(site.heroImages.sunlit, 'site.json heroImages.sunlit');
-  checkImageAsset(site.heroImages.editorialFeature, 'site.json heroImages.editorialFeature');
-  checkImageAsset(site.heroImages.focaccia, 'site.json heroImages.focaccia');
-
-  for (const svc of site.services) {
-    checkImageAsset(svc.image, `site.json service "${svc.id}"`);
-  }
-
-  if (menuIds.size > 0) {
-    for (const occ of site.occasions) {
-      if (!menuIds.has(occ.recommendedMenuId)) {
-        errors.push(
-          `site.json occasion "${occ.id}" references unknown recommendedMenuId "${occ.recommendedMenuId}"`,
-        );
-      }
-    }
-  }
 }
 
 if (galleryRes?.success) {

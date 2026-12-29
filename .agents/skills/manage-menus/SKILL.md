@@ -14,7 +14,7 @@ All menus live in `content/menus.json`. Both the website and the live Menu Host 
 1. **Sync first:** Run `npm run sync` so you are editing the latest version.
 2. **Read `content/menus.json`** and inspect the existing menus.
    - `serviceTrack` must be `"private-chef"` (seated multi-course tasting menus) or `"catering"` (passed bites, slates, sharing boards).
-   - Every menu needs a unique lowercase kebab-case `id` (e.g., `"aegean-summer-table"`), `visible` (`true` or `false` — use `false` to temporarily hide a seasonal menu without deleting it!), `name`, `subtitle`, `category`, `idealFor`, `courseCountLabel`, `indicativeRange`, `heroImage`, and `courses`.
+   - Every menu needs a unique lowercase kebab-case `id` (e.g., `"aegean-summer-table"`), `visible` (`true` or `false` — use `false` to temporarily hide a seasonal menu without deleting it!), `name`, `subtitle`, `category`, `idealFor`, `courseCountLabel`, `heroImage`, and `courses`.
    - Every course needs a unique `id` inside its menu, `course` (e.g., `"Amuse-Bouche"`, `"Starter"`, `"Main Course"`, `"Passed Bite 01"`), `name`, `description`, optional `image` (path starting with `/images/`), optional `dietary` array, optional `swapIdeas` array, and optional `recipeNotes` (used by Menu Host to answer ingredient/prep questions).
 3. **Photos for new dishes:**
    - If the user provided a new photo file, use the `add-photos` skill FIRST (`npm run images:process`) so the WebP image and its 280px thumbnail exist before referencing it.
