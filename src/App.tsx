@@ -15,7 +15,7 @@ import type {
   SubmittedInquiry,
 } from './content/schema';
 import { buildBriefSummary } from './lib/brief';
-import { submitInquiryRequest } from './lib/conciergeApi';
+import { submitInquiryRequest, warmUpConciergeBackend } from './lib/conciergeApi';
 import { pushPageRoute, readPageFromLocation } from './lib/router';
 import { SiteHeader } from './components/layout/SiteHeader';
 import { SiteFooter } from './components/layout/SiteFooter';
@@ -36,6 +36,7 @@ export const App: React.FC = () => {
     document.title = siteConfig.brand.seoTitle;
     const desc = document.querySelector('meta[name="description"]');
     if (desc) desc.setAttribute('content', siteConfig.brand.seoDescription);
+    warmUpConciergeBackend();
   }, []);
 
   useEffect(() => {

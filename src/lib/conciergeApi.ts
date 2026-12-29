@@ -34,6 +34,24 @@ export class ApiRequestError extends Error {
   }
 }
 
+let warmUpStarted = false;
+
+/**
+ * Fire-and-forget health ping on page load to wake the Cloud Run backend
+ * before the visitor opens the Menu Host chat drawer.
+ */
+export function warmUpConciergeBackend(): void {
+  if (warmUpStarted || typeof window === 'undefined') return;
+  warmUpStarted = true;
+  fetch(`${getApiBaseUrl()}/api/health`, {
+    method: 'GET',
+    cache: 'no-store',
+  }).catch(() => {
+    // Allow a later retry if the initial ping fails offline/transiently
+    warmUpStarted = false;
+  });
+}
+
 export async function streamConciergeMessage(
   params: {
     sessionId: string;
